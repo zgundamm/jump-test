@@ -152,7 +152,7 @@ details p,details li{font-size:.93rem}
         </div>
       </div>
       <div class="guide" id="itemGuide" style="margin-top:12px"></div>
-      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（結果只報數字，例如「42」；有 RSI／CMJ-RSI 會接著報第二個數字，另有偵測狀態提示）</label>
+      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（結果只報數字含小數，例如 42.3 唸「四十二點三」；有 RSI／CMJ-RSI 會接著報第二個數字，另有偵測狀態提示）</label>
     </section>
 
     <section class="card" id="modelBox">
@@ -387,7 +387,7 @@ function showTab(name){
   if(name==="report")renderReport();
 }
 /* 台灣中文語音：優先 zh-TW，其次含 TW／zh-Hant 的中文語音，
-   最後才退到其他中文語音；語速微微加快（1.15）。 */
+   最後才退到其他中文語音；語速 1.2 倍。 */
 var twVoice=null;
 function pickTwVoice(){
   if(!("speechSynthesis" in window))return null;
@@ -410,8 +410,12 @@ function speak(text){
   if(!$("voiceChk").checked||!("speechSynthesis" in window))return;
   try{
     speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang="zh-TW";u.rate=1.15;
+    /* 「量測」的量是二聲 liáng，不是四聲 liàng；部分台灣語音會唸錯，
+       且 SpeechSynthesis 不支援 SSML 標音，所以只在送入語音的字串裡
+       換成同音同調的「良測」（liáng cè），畫面文字不變。 */
+    var spoken=String(text).replace(/量測/g,"良測");
+    var u=new SpeechSynthesisUtterance(spoken);
+    u.lang="zh-TW";u.rate=1.2;
     var v=twVoice||pickTwVoice();
     if(v)u.voice=v;
     speechSynthesis.speak(u);
@@ -549,12 +553,22 @@ function renderSession(){
 function clearSession(){
   state.session=[];renderSession();$("hudList").textContent="";
 }
+/* 把數字轉成語音唸法，小數點後逐位唸，不省略：
+   42.3 →「42點三」（唸四十二點三），0.65 →「0點六五」。
+   小數位改中文數字，避免語音把「.65」唸成「六十五」。 */
+function spokenNum(v,dec){
+  var s=Number(v).toFixed(dec),parts=s.split("."),digits="零一二三四五六七八九";
+  if(!parts[1])return parts[0];
+  var frac=parts[1].split("").map(function(d){return digits[Number(d)];}).join("");
+  return parts[0]+"點"+frac;
+}
 function announceResult(r){
-  /* 語音只報數字：例如「42」；有 RSI／CMJ-RSI 接著報第二個數字，
-     不說「高度」也不說「公分」。 */
-  var txt=String(Math.round(r.heightCm));
-  if(r.rsi!=null)txt+="，"+r.rsi.toFixed(2);
-  else if(r.cmjRsi!=null)txt+="，"+r.cmjRsi.toFixed(2);
+  /* 語音只報數字，含小數：高度唸到小數點後一位（例如 42.3 唸
+     「四十二點三」）；有 RSI／CMJ-RSI 接著報第二個數字（小數點後
+     兩位逐位唸），不說「高度」也不說「公分」。 */
+  var txt=spokenNum(r.heightCm,1);
+  if(r.rsi!=null)txt+="，"+spokenNum(r.rsi,2);
+  else if(r.cmjRsi!=null)txt+="，"+spokenNum(r.cmjRsi,2);
   speak(txt);
 }
 var ORT_CDNS=[
