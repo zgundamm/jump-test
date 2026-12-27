@@ -62,7 +62,10 @@ progress{width:100%;height:10px;accent-color:var(--teal)}
 #liveWrap.live-full #stage video{width:100%;height:100%;aspect-ratio:auto}
 .hud{position:absolute;z-index:6;color:#fff}
 #hudTop{top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;pointer-events:none}
-#hudStats{background:rgba(45,22,8,.75);border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:700;line-height:1.5;text-align:right}
+#hudStats{background:rgba(45,22,8,.75);border-radius:10px;padding:8px 12px;font-size:.78rem;font-weight:700;line-height:1.55;text-align:right}
+#hudDetect{background:rgba(45,22,8,.82);border-radius:99px;padding:7px 13px;font-size:.85rem;font-weight:900;align-self:flex-start;white-space:nowrap}
+#hudDetect.ok{background:rgba(23,114,69,.88)}
+#hudDetect.warn{background:rgba(180,83,9,.92)}
 #hudState{top:calc(96px + env(safe-area-inset-top,0px));left:12px;right:12px;text-align:center;pointer-events:none}
 #hudState span{display:inline-block;background:rgba(45,22,8,.82);border-radius:10px;padding:8px 14px;font-weight:700}
 #hudResult{left:14px;bottom:118px;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.75)}
@@ -144,7 +147,7 @@ details p,details li{font-size:.93rem}
         </div>
       </div>
       <div class="guide" id="itemGuide" style="margin-top:12px"></div>
-      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（中文報高度／RSI）</label>
+      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（中文報高度／RSI，及「已偵測到人／未偵測到人」狀態提示）</label>
     </section>
 
     <section class="card" id="modelBox">
@@ -168,13 +171,13 @@ details p,details li{font-size:.93rem}
 
     <section class="card">
       <h2><span class="step">3</span>即時相機量測（全螢幕＋聲音回饋）</h2>
-      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。開啟後站在落地區域，地面會自動以站立腳掌位置估算，可直接按「開始量測」；「校準地面」只是可選的精修（移動手機、或自動地面線明顯偏掉時再用），校準中隨時可跳過、8 秒自動結束，不會卡住。高度由滯空時間換算，地面線只用來判定離地／落地時刻。判定用實際時間戳計算滯空，不假設幀數，所以顯示 fps 不影響結果。</p>
+      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。開啟後站在落地區域，地面會自動以站立腳掌位置估算，可直接按「開始量測」；「校準地面」只是可選的精修（移動手機、或自動地面線明顯偏掉時再用），校準中隨時可跳過、8 秒自動結束，不會卡住。高度由滯空時間換算，地面線只用來判定離地／落地時刻。判定用實際時間戳計算滯空，不假設幀數，所以顯示 fps 不影響結果。畫面左上狀態列會顯示「偵測中／追蹤中／未偵測到人」，右上顯示實際相機 fps、推論 fps、每幀毫秒、點位信心與相機解析度；偵測不到人時會自動用全畫面估計並照樣畫出骨架點位，同時提示退後讓全身入鏡。</p>
       <div id="liveWrap">
         <div id="stage">
           <video id="cam" playsinline muted></video>
           <canvas id="overlay"></canvas>
           <div class="guideframe"><span>全身＋跳箱入鏡</span></div>
-          <div class="hud" id="hudTop"><span></span><div id="hudStats">相機 — fps<br>推論 — fps</div></div>
+          <div class="hud" id="hudTop"><span id="hudDetect">尚未開啟相機</span><div id="hudStats">相機 — fps<br>推論 — fps</div></div>
           <div class="hud" id="hudState"><span id="hudStateTxt">尚未開啟相機</span></div>
           <div class="hud hidden" id="hudResult">
             <span class="lab" id="hudLab">跳躍高度</span>
@@ -187,6 +190,7 @@ details p,details li{font-size:.93rem}
           <button class="btn alt hidden" id="calBtn" onclick="calibrateGround()">校準地面（可選）</button>
           <button class="btn alt hidden" id="skipCalBtn" onclick="skipCalibration()">跳過校準</button>
           <button class="btn lime hidden" id="armBtn" onclick="armMeasure()">開始量測</button>
+          <button class="btn hidden" id="modelRetryBtn" onclick="retryLiveModel()">模型載入失敗，重試載入</button>
         </div>
       </div>
       <div class="notice warn hidden" id="liveNotice"></div>
@@ -463,7 +467,7 @@ var FILE_POSE={key:"rtmpose",name:"姿態模型 RTMPose-s（rtmpose-s_working.on
     {label:"HuggingFace 鏡像入口",url:"https://hf-mirror.com/pzoltowski/rtmpose-s-onnx/resolve/main/rtmpose-s_working.onnx"},
     {label:"HuggingFace 備援庫（thieunv-asilla）",url:"https://huggingface.co/thieunv-asilla/rtmpose/resolve/main/rtmpose_s_256x192.onnx",size:21890172}
   ];}};
-var sessions=null,loadingModels=null,loadAbort=null,loadTick=null;
+var sessions=null,loadingModels=null,loadAbort=null,loadTick=null,modelLoadError=null;
 var loadAttemptCount=0,loadWatchdogFired=false;
 var SIZE_TOTAL=FILE_ORT_JS.size+FILE_GLUE.size+FILE_WASM.size+FILE_DET.size+FILE_POSE.size;
 var loadState=null,loadLog=[],loadRecovered=[];
@@ -764,7 +768,7 @@ function loadModels(manual){
     if(mb2&&mb2.scrollIntoView)mb2.scrollIntoView({behavior:"smooth",block:"center"});
     return loadingModels;
   }
-  loadAttemptCount++;loadWatchdogFired=false;
+  loadAttemptCount++;loadWatchdogFired=false;modelLoadError=null;
   var btn=$("loadModelBtn"),prog=$("modelProg"),st=$("modelStatus");
   if(manual){
     var mb3=$("modelBox");
@@ -892,6 +896,7 @@ function loadModels(manual){
     var cancelled=err&&err.name==="AbortError";
     var msg=loadWatchdogFired?"載入卡住已自動停止（75 秒沒有進度）。":
       cancelled?"已取消載入。":("載入失敗："+errText(err));
+    modelLoadError=msg;
     msg="（第 "+loadAttemptCount+" 次嘗試）"+msg;
     st.textContent=msg+" 可按「重試載入」，或先用影片逐幀手動修正。若重試仍失敗，按「複製錯誤資訊」把紀錄傳給管理者。";
     renderErrDetail();
@@ -969,28 +974,83 @@ function poseFromBoxSrc(src,W0,H0,box){
     return pts;
   });
 }
-/* ===== 姿態追蹤（背景 Worker 推論；偵測一次後以追蹤框連續抓點，定期重偵測）===== */
-var trackBox=null,trackAge=0;
+/* ===== 姿態追蹤（比照活動度檢測 v8 成功經驗）=====
+   推論在背景 Worker 執行（proxy，失敗退回主執行緒，見 loadModels）。
+   人體偵測門檻降到 0.15；偵測不到人時用全畫面裁切直接跑姿態作備援，
+   點位照樣回傳畫出來（不再整幀丟棄、骨架消失），但 meta.person=false，
+   量測判定不會採用備援的假點位。偵測到人後進追蹤模式：只跑姿態模型，
+   追蹤框由本幀點位範圍更新（跟著人移動，不逐幀放大）；每 18 幀、
+   低信心連續 3 幀、或備援中每 5 幀才重跑人體偵測。 */
+var track={box:null,sinceDetect:99,lowFrames:0,miss:0,fallback:false,
+  detScore:null,frameW:0,frameH:0};
+function resetTracking(){
+  track.box=null;track.sinceDetect=99;track.lowFrames=0;track.miss=0;
+  track.fallback=false;track.detScore=null;track.frameW=0;track.frameH=0;
+}
 function poseTracked(src,W,H){
-  function fromBox(box){
-    return poseFromBoxSrc(src,W,H,box).then(function(pts){
-      var conf=Math.max(pts[15].conf,pts[16].conf);
-      if(conf>0.25){trackBox=box;trackAge++;}
-      return pts;
+  if(track.frameW!==W||track.frameH!==H){
+    track.box=null;track.sinceDetect=99;track.fallback=false;
+    track.frameW=W;track.frameH=H;
+  }
+  var needDetect=!track.box||track.sinceDetect>=18||track.lowFrames>=3||
+    (track.fallback&&track.sinceDetect>=5);
+  var detectStep=Promise.resolve();
+  if(needDetect){
+    var diag={};
+    detectStep=detectPersonSrc(src,W,H,0.15,diag).then(function(box){
+      track.sinceDetect=0;track.lowFrames=0;
+      track.detScore=(diag.bestScore===undefined?null:diag.bestScore);
+      if(box){
+        var old=track.box;
+        if(old&&!track.fallback&&Math.abs(box.x1-old.x1)<W*0.35&&Math.abs(box.y1-old.y1)<H*0.35){
+          track.box={x1:old.x1+(box.x1-old.x1)*0.5,y1:old.y1+(box.y1-old.y1)*0.5,
+            x2:old.x2+(box.x2-old.x2)*0.5,y2:old.y2+(box.y2-old.y2)*0.5,sc:box.sc};
+        }else track.box=box;
+        track.fallback=false;track.miss=0;
+      }else{
+        track.miss++;
+        if(!track.box||track.fallback||track.miss>=2){
+          /* 偵測不到人：全畫面備援，骨架照樣畫，狀態列提示未偵測到人 */
+          track.box={x1:0,y1:0,x2:W,y2:H,sc:0};
+          track.fallback=true;
+        }
+      }
     });
   }
-  if(trackBox&&trackAge<45){
-    var b=trackBox,cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;
-    var bw=(b.x2-b.x1)*1.15,bh=(b.y2-b.y1)*1.15;
-    return fromBox({x1:cx-bw/2,y1:cy-bh/2,x2:cx+bw/2,y2:cy+bh/2});
-  }
-  return detectPersonSrc(src,W,H,0.2).then(function(box){
-    if(!box){trackBox=null;return null;}
-    trackAge=0;return fromBox(box);
+  return detectStep.then(function(){
+    return poseFromBoxSrc(src,W,H,track.box);
+  }).then(function(pts){
+    var torso=[5,6,11,12],tSum=0,meanSum=0,k;
+    torso.forEach(function(i){tSum+=pts[i].conf;});
+    for(k=0;k<17;k++)meanSum+=pts[k].conf;
+    var torsoConf=tSum/4,meanConf=meanSum/17;
+    var ankleConf=Math.max(pts[15].conf,pts[16].conf);
+    var person=!track.fallback||torsoConf>=0.2||meanConf>=0.25;
+    if(person&&torsoConf>=0.2){
+      /* 用本幀點位範圍更新追蹤框，下一幀不用重跑偵測，框跟著人走 */
+      var minX=1,minY=1,maxX=0,maxY=0;
+      for(k=0;k<17;k++){var q=pts[k];if(q.conf<0.15)continue;
+        if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;
+        if(q.y<minY)minY=q.y;if(q.y>maxY)maxY=q.y;}
+      if(maxX>minX&&maxY>minY){
+        var padX=(maxX-minX)*0.18+0.03,padY=(maxY-minY)*0.12+0.03;
+        track.box={x1:Math.max(0,minX-padX)*W,y1:Math.max(0,minY-padY)*H,
+          x2:Math.min(1,maxX+padX)*W,y2:Math.min(1,maxY+padY)*H,
+          sc:track.box.sc||0};
+        if(torsoConf>=0.3)track.fallback=false;
+      }
+    }
+    if(torsoConf<0.15)track.lowFrames++;else track.lowFrames=0;
+    track.sinceDetect++;
+    pts._meta={person:person,fallback:track.fallback,detScore:track.detScore,
+      conf:meanConf,torsoConf:torsoConf,ankleConf:ankleConf,
+      boxNorm:track.box?{x1:track.box.x1/W,y1:track.box.y1/H,
+        x2:track.box.x2/W,y2:track.box.y2/H}:null};
+    return pts;
   });
 }
 var BONES=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
-function drawPose(pts,groundY,groundAuto){
+function drawPose(pts,groundY,groundAuto,boxNorm){
   var cv=$("overlay"),stage=$("stage"),vid=$("cam");
   var w=stage.clientWidth,h=stage.clientHeight;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
@@ -1004,18 +1064,31 @@ function drawPose(pts,groundY,groundAuto){
     ctx.beginPath();ctx.moveTo(0,oy+groundY*dh);ctx.lineTo(w,oy+groundY*dh);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle="#ffb703";ctx.font="700 13px sans-serif";ctx.fillText(groundAuto?"地面（自動估算）":"地面（已校準）",10,oy+groundY*dh-8);
   }
+  if(boxNorm){
+    /* 虛線框＝目前人體追蹤範圍 */
+    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
+    ctx.strokeRect(ox+boxNorm.x1*dw,oy+boxNorm.y1*dh,
+      (boxNorm.x2-boxNorm.x1)*dw,(boxNorm.y2-boxNorm.y1)*dh);
+    ctx.setLineDash([]);
+  }
   if(!pts)return;
-  ctx.strokeStyle="rgba(251,133,0,.95)";ctx.lineWidth=3;ctx.lineCap="round";
+  /* 點位一定畫出來：低信心改半透明小點，而不是整段骨架消失，
+     使用者才看得出系統抓到哪裡、該怎麼調整站位。 */
+  ctx.lineCap="round";
   BONES.forEach(function(b){
     var a=pts[b[0]],c=pts[b[1]];
-    if(a.conf<0.2||c.conf<0.2)return;
+    var low=(a.conf<0.2||c.conf<0.2);
+    ctx.strokeStyle=low?"rgba(251,133,0,.35)":"rgba(251,133,0,.95)";
+    ctx.lineWidth=low?2:3;
     ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(c),Y(c));ctx.stroke();
   });
   for(var k=0;k<17;k++){
-    var p=pts[k];if(p.conf<0.2)continue;
-    ctx.beginPath();ctx.arc(X(p),Y(p),(k===15||k===16)?7:4.5,0,7);
-    ctx.fillStyle=(k===15||k===16)?"#ffd23f":"#fff";ctx.fill();
+    var p=pts[k],ankle=(k===15||k===16);
+    ctx.globalAlpha=p.conf<0.2?0.45:1;
+    ctx.beginPath();ctx.arc(X(p),Y(p),ankle?7:(p.conf<0.2?3.5:4.5),0,7);
+    ctx.fillStyle=ankle?"#ffd23f":"#fff";ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle="#3d2110";ctx.stroke();
+    ctx.globalAlpha=1;
   }
 }
 /* ===== 即時量測狀態機 =====
@@ -1030,8 +1103,28 @@ var CAL_NEED=8,CAL_TIMEOUT_MS=8000;
 var live={stream:null,running:false,gen:0,groundY:null,groundAuto:false,
   calSamples:null,calTimer:null,autoSamples:[],baseSamples:null,
   lastFootY:null,lastFootAt:0,groundAnnounced:false,armed:false,
-  phase:"idle",prev:null,ev:{},camFps:0,infFps:0,infMs:0,trackFps:null,lastHud:0};
+  phase:"idle",prev:null,ev:{},camFps:0,infFps:0,infMs:0,trackFps:null,lastHud:0,
+  conf:null,detScore:null,camW:0,camH:0,infW:0,infH:0,errCount:0,canvas:null,
+  announcedPerson:null,personCandidate:null,personCandidateAt:0};
 function hudState(txt){$("hudStateTxt").textContent=txt;}
+function hudDetect(txt,kind){
+  var el=$("hudDetect");el.textContent=txt;
+  el.className=kind||"";
+}
+/* 偵測狀態語音：只在狀態改變、且新狀態穩定一段時間後播一次，
+   不連續重複；跟「聲音回饋」開關連動（speak 內已檢查）。
+   量測進行中（armed）只更新狀態不播，避免蓋掉結果播報。 */
+function announcePersonState(person){
+  if(person===live.announcedPerson){live.personCandidate=null;return;}
+  var now=Date.now();
+  if(live.personCandidate!==person){
+    live.personCandidate=person;live.personCandidateAt=now;return;
+  }
+  if(now-live.personCandidateAt<(person?400:900))return;
+  live.announcedPerson=person;live.personCandidate=null;
+  if(live.armed)return;
+  speak(person?"已偵測到人，可以開始":"未偵測到人");
+}
 function medianOf(a){
   var s=a.slice().sort(function(x,y){return x-y;});
   return s[Math.floor(s.length/2)];
@@ -1176,27 +1269,59 @@ function updateHudStats(){
   var now=performance.now();if(now-live.lastHud<300)return;live.lastHud=now;
   $("hudStats").innerHTML=
     "相機 "+(live.camFps?live.camFps.toFixed(0):"—")+" fps"+(live.trackFps?"（設定 "+Math.round(live.trackFps)+"）":"")+"<br>"+
-    "推論 "+(live.infFps?live.infFps.toFixed(0):"—")+" fps・"+(live.infMs?live.infMs.toFixed(0):"—")+" ms/幀";
+    "推論 "+(live.infFps?live.infFps.toFixed(0):"—")+" fps・"+(live.infMs?live.infMs.toFixed(0):"—")+" ms/幀<br>"+
+    "信心 "+(live.conf==null?"—":Math.round(live.conf*100)+"%")+
+    "・人體 "+(live.detScore==null?"—":Math.round(live.detScore*100)+"%")+"<br>"+
+    "相機 "+(live.camW?live.camW+"×"+live.camH:"—")+
+    "・推論幀 "+(live.infW?live.infW+"×"+live.infH:"—");
 }
 function toggleCamera(){live.running?stopCamera():startCamera();}
+function retryLiveModel(){
+  $("modelRetryBtn").classList.add("hidden");
+  hudDetect("模型載入中…","");
+  hudState("AI 模型重新載入中…");
+  loadModels(true).catch(function(){});
+}
 function startCamera(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     showLiveNotice("此瀏覽器不支援相機，請改用上傳影片分析。");return;
   }
   $("camBtn").disabled=true;$("camBtn").textContent="開啟相機中…";
   loadModels(false).catch(function(){});
-  var constraints={video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},audio:false};
-  navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+  /* 直式優先（720×1280）：跳躍是垂直動作，全身入鏡時人在畫面佔比大、
+     偵測與腳踝點位都穩；舊版要橫式 1280×720，在直式全螢幕 cover
+     裁切下兩側被裁掉、人又小，是骨架抓不到的可能原因之一。
+     frameRate ideal 60：裝置支援就給 60fps，判定用時間戳不受影響。
+     任一組約束被裝置拒絕就自動退到下一組，不讓相機開不起來。 */
+  var tries=[
+    {video:{facingMode:{ideal:"environment"},width:{ideal:720},height:{ideal:1280},frameRate:{ideal:60}},audio:false},
+    {video:{facingMode:{ideal:"environment"},width:{ideal:720},height:{ideal:960},frameRate:{ideal:60}},audio:false},
+    {video:{facingMode:{ideal:"environment"}},audio:false},
+    {video:true,audio:false}
+  ];
+  function tryOpen(i){
+    return navigator.mediaDevices.getUserMedia(tries[i]).catch(function(err){
+      if(i+1<tries.length&&err&&(err.name==="OverconstrainedError"||err.name==="NotFoundError"))
+        return tryOpen(i+1);
+      throw err;
+    });
+  }
+  tryOpen(0).then(function(stream){
     live.stream=stream;live.running=true;live.gen++;
+    live.errCount=0;live.conf=null;live.detScore=null;resetTracking();
+    live.announcedPerson=null;live.personCandidate=null;
     var vid=$("cam");vid.srcObject=stream;
     var track=stream.getVideoTracks()[0];
     try{var st=track.getSettings();live.trackFps=st.frameRate||null;}catch(e){live.trackFps=null;}
     return vid.play().then(function(){
+      live.camW=vid.videoWidth||0;live.camH=vid.videoHeight||0;
       $("liveWrap").classList.add("live-full");
       try{var el=$("liveWrap");if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}catch(e){}
       $("camBtn").disabled=false;$("camBtn").textContent="停止相機";
       $("calBtn").classList.remove("hidden");$("armBtn").classList.remove("hidden");
+      hudDetect(sessions?"偵測中…請退後讓全身入鏡":"模型載入中…","");
       hudState(sessions?"站在落地區域，地面自動估算，可直接按「開始量測」（校準可選）":"模型載入中…先站定位，載入完成自動抓點並估算地面");
+      updateHudStats();
       countCamFps(live.gen);
       liveLoop(live.gen);
     });
@@ -1212,13 +1337,16 @@ function stopCamera(){
   live.groundY=null;live.groundAuto=false;live.autoSamples=[];
   live.baseSamples=null;live.lastFootY=null;live.groundAnnounced=false;
   if(live.stream){live.stream.getTracks().forEach(function(t){t.stop();});live.stream=null;}
-  $("cam").srcObject=null;trackBox=null;
+  $("cam").srcObject=null;resetTracking();
+  live.conf=null;live.detScore=null;live.camW=0;live.camH=0;live.infW=0;live.infH=0;
+  live.announcedPerson=null;live.personCandidate=null;
   $("liveWrap").classList.remove("live-full");
   if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
   $("camBtn").textContent="開啟相機即時分析";
   $("calBtn").classList.add("hidden");$("armBtn").classList.add("hidden");
-  $("skipCalBtn").classList.add("hidden");
-  hudState("相機已停止");drawPose(null,null);
+  $("skipCalBtn").classList.add("hidden");$("modelRetryBtn").classList.add("hidden");
+  hudDetect("尚未開啟相機","");
+  hudState("相機已停止");drawPose(null,null);updateHudStats();
 }
 function countCamFps(gen){
   var vid=$("cam"),lastT=performance.now(),lastFrames=null;
@@ -1244,32 +1372,66 @@ function liveLoop(gen){
   var vid=$("cam");
   function step(){
     if(!live.running||gen!==live.gen)return;
-    if(!sessions||vid.readyState<2||!vid.videoWidth){
-      if(!sessions)hudState("模型載入中…（進度見上方載入區）");
-      setTimeout(step,200);return;
+    if(!sessions){
+      /* 模型還沒好：全螢幕裡也要看得到進度或失敗原因＋重試按鈕，
+         不能只寫「載入中」讓使用者以為骨架壞掉。 */
+      if(modelLoadError){
+        hudDetect("⚠ 模型載入失敗","warn");
+        hudState("AI 模型"+modelLoadError+" 按下方「模型載入失敗，重試載入」再試一次；仍失敗請先用上傳影片手動修正。");
+        $("modelRetryBtn").classList.remove("hidden");
+      }else{
+        hudDetect("模型載入中…","");
+        var pt=$("modelProgText");
+        hudState("AI 模型載入中"+(loadingModels&&pt&&pt.textContent?"："+pt.textContent:"…先站定位，載入完成自動開始偵測"));
+      }
+      setTimeout(step,300);return;
     }
+    if(vid.readyState<2||!vid.videoWidth){setTimeout(step,100);return;}
+    live.camW=vid.videoWidth;live.camH=vid.videoHeight;
+    /* 推論幀縮到最長邊 640（偵測模型輸入 320、姿態 192×256，
+       再大只是浪費運算、拖慢推論 fps）；點位為正規化座標不受影響。 */
+    var scale=Math.min(1,640/Math.max(vid.videoWidth,vid.videoHeight));
+    var fw=Math.max(2,Math.round(vid.videoWidth*scale)),
+        fh=Math.max(2,Math.round(vid.videoHeight*scale));
+    if(!live.canvas)live.canvas=document.createElement("canvas");
+    var fc=live.canvas;
+    if(fc.width!==fw||fc.height!==fh){fc.width=fw;fc.height=fh;}
+    fc.getContext("2d").drawImage(vid,0,0,fw,fh);
+    live.infW=fw;live.infH=fh;
     var t0=performance.now();
-    poseTracked(vid,vid.videoWidth,vid.videoHeight).then(function(pts){
+    poseTracked(fc,fw,fh).then(function(pts){
+      if(!live.running||gen!==live.gen)return;
       var ms=performance.now()-t0;
       live.infMs=live.infMs?live.infMs*0.7+ms*0.3:ms;
       live.infFps=live.infFps?live.infFps*0.7+(1000/Math.max(ms,1))*0.3:(1000/Math.max(ms,1));
+      live.errCount=0;
+      var meta=pts._meta||{person:false,fallback:true};
+      live.conf=meta.conf;live.detScore=meta.detScore;
       updateHudStats();
-      if(pts){
-        drawPose(pts,live.groundY,live.groundAuto);
-        var a=pts[15],b=pts[16];
-        var footY=null;
+      /* 骨架點位一定畫（備援估計也畫），狀態列明講現在是哪種狀態 */
+      drawPose(pts,live.groundY,live.groundAuto,meta.boxNorm);
+      if(meta.person)hudDetect("✓ 已偵測到人・追蹤中","ok");
+      else hudDetect("⚠ 未偵測到人・退後全身入鏡（全畫面估計中）","warn");
+      announcePersonState(meta.person);
+      if(meta.person){
+        var a=pts[15],b=pts[16],footY=null;
         if(a.conf>0.25&&b.conf>0.25)footY=Math.max(a.y,b.y);
         else if(a.conf>0.25)footY=a.y;else if(b.conf>0.25)footY=b.y;
         if(footY!=null)feedSample(t0/1000,footY);
         else if(live.calSamples)hudState("校準中：未抓到腳踝，全身入鏡、光線充足，或按「跳過校準」直接開始");
-        else if(live.armed)hudState("腳踝點位信心低：確認全身入鏡、光線充足");
-      }else{
-        drawPose(null,live.groundY,live.groundAuto);
-        if(live.calSamples)hudState("校準中：未偵測到人，全身入鏡、背景單純，或按「跳過校準」直接開始");
-        else if(!live.armed&&live.groundY==null)hudState("未偵測到人：全身入鏡、背景單純、光線充足（站定位後地面自動估算）");
+      }else if(live.calSamples){
+        hudState("校準中：未偵測到人，全身入鏡、背景單純，或按「跳過校準」直接開始");
       }
       step();
-    }).catch(function(){setTimeout(step,300);});
+    }).catch(function(err){
+      if(!live.running||gen!==live.gen)return;
+      live.errCount++;resetTracking();
+      if(live.errCount>=3){
+        hudDetect("⚠ 即時推論出錯","warn");
+        hudState("即時分析連續出錯（"+errText(err)+"）。請停止相機重新開啟，或改用上傳影片分析。");
+      }
+      setTimeout(step,400);
+    });
   }
   step();
 }
@@ -1355,7 +1517,7 @@ function analyzeVideo(){
       else vid.addEventListener("loadedmetadata",function(){resolve();},{once:true});
     });
   }).then(function(){
-    vid.pause();trackBox=null;trackAge=0;
+    vid.pause();resetTracking();
     var fps=Number($("vidFps").value)||30,dur=vid.duration||0;
     var step=1/fps,total=Math.floor(dur/step)+1;
     if(total>1500){step=dur/1500;total=1500;}
@@ -1372,7 +1534,8 @@ function analyzeVideo(){
         return poseTracked(vid,vid.videoWidth,vid.videoHeight).catch(function(){return null;});
       }).then(function(pts){
         var footY=null;
-        if(pts){
+        /* 全畫面備援的假點位不進判定序列，避免污染離地／落地偵測 */
+        if(pts&&pts._meta&&pts._meta.person){
           var a=pts[15],b=pts[16];
           if(a.conf>0.25&&b.conf>0.25)footY=Math.max(a.y,b.y);
           else if(a.conf>0.25)footY=a.y;else if(b.conf>0.25)footY=b.y;
