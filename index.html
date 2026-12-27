@@ -386,9 +386,36 @@ function showTab(name){
   if(name==="records")renderRecords();
   if(name==="report")renderReport();
 }
+/* 台灣中文語音：優先 zh-TW，其次含 TW／zh-Hant 的中文語音，
+   最後才退到其他中文語音；語速微微加快（1.15）。 */
+var twVoice=null;
+function pickTwVoice(){
+  if(!("speechSynthesis" in window))return null;
+  var voices=speechSynthesis.getVoices()||[];
+  function lang(v){return (v.lang||"").replace(/_/g,"-").toLowerCase();}
+  twVoice=
+    voices.filter(function(v){return lang(v)==="zh-tw";})[0]||
+    voices.filter(function(v){return /^zh-(hant-)?tw$/.test(lang(v))||lang(v).indexOf("-tw")>=0;})[0]||
+    voices.filter(function(v){return lang(v).indexOf("zh-hant")===0;})[0]||
+    voices.filter(function(v){return lang(v).indexOf("zh")===0&&lang(v).indexOf("cn")<0&&lang(v).indexOf("hans")<0;})[0]||
+    voices.filter(function(v){return lang(v).indexOf("zh")===0;})[0]||null;
+  return twVoice;
+}
+if("speechSynthesis" in window){
+  pickTwVoice();
+  if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",pickTwVoice);
+  else speechSynthesis.onvoiceschanged=pickTwVoice;
+}
 function speak(text){
   if(!$("voiceChk").checked||!("speechSynthesis" in window))return;
-  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="zh-TW";u.rate=1.05;speechSynthesis.speak(u);}catch(e){}
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-TW";u.rate=1.15;
+    var v=twVoice||pickTwVoice();
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
 }
 function heightFromFlight(t){return 9.81*t*t/8*100;} /* cm */
 /* 下蹲開始偵測（CMJ-RSI 用）：samples 為 {t,hipY} 序列（hipY 0上1下），
