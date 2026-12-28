@@ -108,11 +108,6 @@ details p,details li{font-size:.93rem}
 #vidOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 input[type=range]{width:100%;min-height:44px;accent-color:var(--teal);cursor:pointer}
 input[type=range]:disabled{opacity:.45;cursor:not-allowed}
-.angles{background:rgba(45,22,8,.78);color:#fff;border-radius:10px;padding:7px 10px;font-size:.78rem;font-weight:700;line-height:1.5;pointer-events:none;z-index:6;white-space:nowrap}
-.angles .ahead{color:#ffb703;font-size:.72rem}
-.angles b{display:inline-block;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
-#liveAngles{left:10px;top:50%;transform:translateY(-50%)}
-.vid-angles{position:absolute;left:10px;top:10px}
 #chart{width:100%;height:140px;display:block;background:var(--chip);border-radius:12px;margin-top:10px}
 .evtgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .report-sheet{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 14px;box-shadow:var(--shadow);overflow:hidden}
@@ -190,7 +185,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 
     <section class="card">
       <h2><span class="step">3</span>即時相機量測（全螢幕＋聲音回饋）</h2>
-      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。量測模式可選「連續量測」或「單次量測」：連續量測按一次開始即可連續跳，每次落地自動記錄並回到待命、語音只報數據數字；單次量測每次都要按開始，就定位倒數、偵測到人後語音提示「請開始」，跳完報數據就結束這一次。畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。地面會自動以站立腳掌位置估算；「校準地面」只是可選精修（移動手機、或地面線明顯偏掉時再用），可隨時跳過、8 秒自動結束。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度；畫面左側骨架旁即時顯示左右髖、膝、踝關節角度（度），不遮擋骨架。</p>
+      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。量測模式可選「連續量測」或「單次量測」：連續量測按一次開始即可連續跳，每次落地自動記錄並回到待命、語音只報數據數字；單次量測每次都要按開始，就定位倒數、偵測到人後語音提示「請開始」，跳完報數據就結束這一次。畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。地面會自動以站立腳掌位置估算；「校準地面」只是可選精修（移動手機、或地面線明顯偏掉時再用），可隨時跳過、8 秒自動結束。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度。</p>
       <label class="fl">量測模式</label>
       <div class="seg" id="modeSeg">
         <button data-mode="continuous">連續量測</button>
@@ -209,7 +204,6 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
           <div class="guideframe"><span>全身＋跳箱入鏡</span></div>
           <div class="hud" id="hudTop"><span id="hudDetect">尚未開啟相機</span><div id="hudStats">相機 — fps<br>推論 — fps</div></div>
           <div class="hud" id="hudState"><span id="hudStateTxt">尚未開啟相機</span></div>
-          <div class="hud angles hidden" id="liveAngles" aria-label="左右髖膝踝關節角度"></div>
           <div class="hud hidden" id="hudCountdown"><div id="hudCountdownNum">5</div><div id="hudCountdownLab">就定位</div></div>
           <div class="hud hidden" id="hudResult">
             <span class="lab" id="hudLab">跳躍高度</span>
@@ -231,7 +225,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 
     <section class="card">
       <h2><span class="step">4</span>上傳影片自動分析＋手動修正</h2>
-      <p class="muted">正式紀錄建議用慢動作 240fps 錄影上傳，誤差可降到約 ±0.5 公分。影片只在本機分析，一樣用骨架（腳踝／髖部點位）量測，分析時骨架會畫在影片上，左上角同步即時顯示左右髖、膝、踝關節角度（度），不遮擋骨架。先拖拉進度到想要的位置（建議拉到起跳前站穩處，CMJ 約提前 1–2 秒，CMJ-RSI 才抓得到下蹲開始），再按「自動分析影片」，就從該位置開始分析，不用從頭跑：單次跳躍模式在動作結束、數據出來後自動停止；多次跳躍模式才繼續分析到影片結束、列出每一次。分析完成會在這裡直接呈現高度／滯空／觸地／RSI／CMJ-RSI，失敗也會顯示原因，可再用逐幀手動修正。</p>
+      <p class="muted">正式紀錄建議用慢動作 240fps 錄影上傳，誤差可降到約 ±0.5 公分。影片只在本機分析，一樣用骨架（腳踝／髖部點位）量測，分析時骨架會畫在影片上。先拖拉進度到想要的位置（建議拉到起跳前站穩處，CMJ 約提前 1–2 秒，CMJ-RSI 才抓得到下蹲開始），再按「自動分析影片」，就從該位置開始分析，不用從頭跑：單次跳躍模式在動作結束、數據出來後自動停止；多次跳躍模式才繼續分析到影片結束、列出每一次。分析完成會在這裡直接呈現高度／滯空／觸地／RSI／CMJ-RSI，失敗也會顯示原因，可再用逐幀手動修正。</p>
       <label class="fl">影片分析模式</label>
       <div class="seg" id="vidModeSeg">
         <button data-vidmode="single" class="on">單次跳躍（數據出來自動停止）</button>
@@ -257,7 +251,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         <label class="fl" id="vidStartLab">分析起點：0.00 秒（拖拉進度或影片控制列，拉到起跳前再按自動分析）</label>
         <input type="range" id="vidSeek" min="0" max="0" step="0.01" value="0" aria-label="影片分析起點">
       </div>
-      <div id="vidStage" class="hidden"><video id="vid" playsinline controls></video><canvas id="vidOverlay"></canvas><div class="angles vid-angles hidden" id="vidAngles" aria-label="左右髖膝踝關節角度"></div></div>
+      <div id="vidStage" class="hidden"><video id="vid" playsinline controls></video><canvas id="vidOverlay"></canvas></div>
       <canvas id="chart" class="hidden"></canvas>
       <div id="manualBox" class="hidden">
         <label class="fl">手動修正：用逐幀按鈕找到關鍵幀，按下對應按鈕設定時間（單位：秒，影片時間）</label>
@@ -1304,45 +1298,6 @@ function poseTracked(src,W,H){
     return pts;
   });
 }
-/* 關節角度（度，內角）：髖＝肩-髖-膝、膝＝髖-膝-踝；
-   踝＝膝-踝-腳掌方向，RTMPose COCO 17 點沒有腳趾點，腳掌方向
-   以水平向前估算（站立約 90 度、深蹲背屈變小），騰空蹠屈時為估算值。
-   座標先依畫面長寬比校正再算角度，點位信心不足顯示 —。 */
-function jointAngleDeg(a,b,c,aspect){
-  if(!a||!b||!c||a.conf<0.2||b.conf<0.2||c.conf<0.2)return null;
-  var v1x=(a.x-b.x)*aspect,v1y=a.y-b.y,v2x=(c.x-b.x)*aspect,v2y=c.y-b.y;
-  var n1=Math.hypot(v1x,v1y),n2=Math.hypot(v2x,v2y);
-  if(n1<1e-6||n2<1e-6)return null;
-  var cos=Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/(n1*n2)));
-  return Math.round(Math.acos(cos)*180/Math.PI);
-}
-function jointAngles(pts,aspect){
-  if(!pts)return null;
-  var hipCx=(pts[11].x+pts[12].x)/2,facing=1;
-  if(pts[0]&&pts[0].conf>0.2&&Math.abs(pts[0].x-hipCx)>0.01)
-    facing=pts[0].x>hipCx?1:-1;
-  function side(sh,hip,knee,ankle){
-    var toe=pts[ankle]?{x:pts[ankle].x+facing*0.06,y:pts[ankle].y,
-      conf:pts[ankle].conf}:null;
-    return{hip:jointAngleDeg(pts[sh],pts[hip],pts[knee],aspect),
-      knee:jointAngleDeg(pts[hip],pts[knee],pts[ankle],aspect),
-      ankle:jointAngleDeg(pts[knee],pts[ankle],toe,aspect)};
-  }
-  return{left:side(5,11,13,15),right:side(6,12,14,16)};
-}
-function renderAngles(el,pts,aspect,person){
-  if(!el)return;
-  if(!pts){el.classList.add("hidden");el.dataset.txt="";return;}
-  var a=jointAngles(pts,aspect);
-  function f(v){return v==null?"—":v+"°";}
-  var txt='<span class="ahead">關節角度　左　　右</span><br>'+
-    '髖 <b>'+f(a.left.hip)+'</b> <b>'+f(a.right.hip)+'</b><br>'+
-    '膝 <b>'+f(a.left.knee)+'</b> <b>'+f(a.right.knee)+'</b><br>'+
-    '踝 <b>'+f(a.left.ankle)+'</b> <b>'+f(a.right.ankle)+'</b>';
-  el.classList.remove("hidden");
-  el.style.opacity=person?"1":"0.55";
-  if(el.dataset.txt!==txt){el.dataset.txt=txt;el.innerHTML=txt;}
-}
 var BONES=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
 function drawPose(pts,groundY,groundAuto,boxNorm,person){
   var cv=$("overlay"),stage=$("stage"),vid=$("cam");
@@ -1366,7 +1321,6 @@ function drawPose(pts,groundY,groundAuto,boxNorm,person){
       (boxNorm.x2-boxNorm.x1)*dw,(boxNorm.y2-boxNorm.y1)*dh);
     ctx.setLineDash([]);
   }
-  renderAngles($("liveAngles"),pts,dw/dh,person);
   if(!pts)return;
   /* 點位一定畫出來：低信心改半透明小點，而不是整段骨架消失，
      使用者才看得出系統抓到哪裡、該怎麼調整站位。未確認偵測到人
@@ -1967,7 +1921,6 @@ initVidModeSeg();
 function clearVidPose(){
   var cv=$("vidOverlay");if(!cv)return;
   var ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
-  renderAngles($("vidAngles"),null,1,false);
 }
 /* 分析時把骨架畫在上傳影片上（跟即時相機同一套點位／骨架），
    使用者看得到系統用骨架量測、抓到哪裡。影片為 contain 呈現，
@@ -1979,7 +1932,6 @@ function drawVidPose(pts,person){
   if(!w||!h)return;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   var ctx=cv.getContext("2d");ctx.clearRect(0,0,w,h);
-  renderAngles($("vidAngles"),pts,vid.videoWidth/vid.videoHeight,person);
   if(!pts)return;
   var scale=Math.min(w/vid.videoWidth,h/vid.videoHeight);
   var dw=vid.videoWidth*scale,dh=vid.videoHeight*scale;
