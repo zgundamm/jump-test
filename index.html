@@ -101,6 +101,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin
 summary{font-weight:700;cursor:pointer;min-height:36px}
 details p,details li{font-size:.93rem}
 .foot{color:var(--muted);font-size:.82rem;text-align:center;margin-top:18px}
+.qr-row{display:flex;gap:10px 26px;flex-wrap:wrap;justify-content:center}
 .line-qr-wrap{display:inline-flex;align-items:center;gap:14px;text-align:left;color:inherit;text-decoration:none;border-radius:12px;margin-top:8px}
 .line-qr{width:84px;height:auto;background:#fff;padding:4px;border:1px solid var(--line);border-radius:10px}
 #vidStage{position:relative;background:#000;border-radius:14px;overflow:hidden}
@@ -326,9 +327,15 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
       <div id="reportBody"></div>
       <div class="report-disc">參考分級僅供訓練追蹤與前後比較，依性別、年齡、運動項目差異很大，非醫療診斷。高度以滯空時間換算（h=9.81×t²÷8），CMJ-RSI＝高度(m)÷起跳時間（下蹲開始到離地）；落地姿勢與幀率會影響誤差，正式紀錄建議 240fps 慢動作影片複核。</div>
       <div class="report-foot">
-        <span class="line-qr-wrap">
-          <img class="line-qr" src="assets/line-qr.png" alt="LINE 官方 @oos1684u QR Code">
-          <span><b>Hank運動訓練空間・跳躍檢測</b><br>LINE 官方 @oos1684u<br><span class="muted">掃描 QR Code 加入，預約訓練與檢測</span></span>
+        <span class="qr-row">
+          <span class="line-qr-wrap">
+            <img class="line-qr" src="assets/line-qr.png" alt="LINE 官方 @oos1684u QR Code">
+            <span><b>Hank運動訓練空間・跳躍檢測</b><br>LINE 官方 @oos1684u<br><span class="muted">掃描 QR Code 加入，預約訓練與檢測</span></span>
+          </span>
+          <span class="line-qr-wrap">
+            <img class="line-qr" src="assets/ig-qr.png" alt="IG 官方 @HANKPERFORMANCELAB QR Code">
+            <span><b>Hank運動訓練空間・官方 IG</b><br>@HANKPERFORMANCELAB<br><span class="muted">掃描 QR Code 追蹤</span></span>
+          </span>
         </span>
       </div>
     </div>
@@ -341,9 +348,15 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
   </div>
 
   <p class="foot">Hank運動訓練空間・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・參考分級僅供對照<br>
-    <span class="line-qr-wrap">
-      <img class="line-qr" src="assets/line-qr.png" alt="LINE 官方 @oos1684u QR Code">
-      <span><b>LINE 官方 @oos1684u</b><br><span class="muted">掃描 QR Code 加入</span></span>
+    <span class="qr-row">
+      <span class="line-qr-wrap">
+        <img class="line-qr" src="assets/line-qr.png" alt="LINE 官方 @oos1684u QR Code">
+        <span><b>LINE 官方 @oos1684u</b><br><span class="muted">掃描 QR Code 加入</span></span>
+      </span>
+      <span class="line-qr-wrap">
+        <img class="line-qr" src="assets/ig-qr.png" alt="IG 官方 @HANKPERFORMANCELAB QR Code">
+        <span><b>官方 IG @HANKPERFORMANCELAB</b><br><span class="muted">掃描 QR Code 追蹤</span></span>
+      </span>
     </span></p>
 </div>
 <script>
@@ -2747,10 +2760,11 @@ function reportCanvas(){
     var cv=document.createElement("canvas");cv.width=W;cv.height=H;
     var ctx=cv.getContext("2d");
     ctx.fillStyle="#fdf0dd";ctx.fillRect(0,0,W,H);
-    var logo=new Image(),qr=new Image(),loaded=0;
-    function done(){if(++loaded>=2)draw();}
+    var logo=new Image(),qr=new Image(),igQr=new Image(),loaded=0;
+    function done(){if(++loaded>=3)draw();}
     logo.onload=done;logo.onerror=done;qr.onload=done;qr.onerror=done;
-    logo.src="assets/logo.png";qr.src="assets/line-qr.png";
+    igQr.onload=done;igQr.onerror=done;
+    logo.src="assets/logo.png";qr.src="assets/line-qr.png";igQr.src="assets/ig-qr.png";
     function draw(){
       ctx.save();ctx.globalAlpha=0.08;
       try{ctx.beginPath();ctx.arc(W/2,H/2,380,0,7);ctx.clip();ctx.drawImage(logo,W/2-380,H/2-380,760,760);}catch(e){}
@@ -2785,11 +2799,19 @@ function reportCanvas(){
       });
       ctx.fillStyle="#7a5c42";ctx.font="24px 'Noto Sans TC',sans-serif";
       ctx.fillText("參考分級僅供訓練追蹤，非醫療診斷。高度以滯空時間換算。",80,y+10);
-      try{ctx.drawImage(qr,80,H-230,150,150);}catch(e){}
+      try{ctx.drawImage(qr,80,H-230,140,140);}catch(e){}
       ctx.fillStyle="#9a3412";ctx.font="900 30px 'Noto Sans TC',sans-serif";
-      ctx.fillText("LINE 官方 @oos1684u",260,H-160);
-      ctx.fillStyle="#7a5c42";ctx.font="26px 'Noto Sans TC',sans-serif";
-      ctx.fillText("掃描 QR Code 加入，預約訓練與檢測",260,H-115);
+      ctx.fillText("LINE 官方",235,H-185);
+      ctx.fillText("@oos1684u",235,H-145);
+      ctx.fillStyle="#7a5c42";ctx.font="24px 'Noto Sans TC',sans-serif";
+      ctx.fillText("掃描加入，預約訓練與檢測",235,H-105);
+      try{ctx.drawImage(igQr,545,H-230,140,140);}catch(e){}
+      ctx.fillStyle="#9a3412";ctx.font="900 30px 'Noto Sans TC',sans-serif";
+      ctx.fillText("官方 IG",700,H-185);
+      ctx.font="900 25px 'Noto Sans TC',sans-serif";
+      ctx.fillText("@HANKPERFORMANCELAB",700,H-145);
+      ctx.fillStyle="#7a5c42";ctx.font="24px 'Noto Sans TC',sans-serif";
+      ctx.fillText("掃描 QR Code 追蹤",700,H-105);
       resolve(cv);
     }
   });
