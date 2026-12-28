@@ -118,6 +118,11 @@ details p,details li{font-size:.93rem}
 .report-foot{margin-top:10px;text-align:center;color:var(--muted);font-size:.82rem;font-weight:700;line-height:1.7}
 .report-disc{margin-top:14px;border-radius:12px;padding:10px 14px;font-size:.84rem;background:var(--warnbg);color:var(--warn)}
 @page{size:A4 portrait;margin:7mm}
+#hudCountdown{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 3px 18px rgba(0,0,0,.8)}
+#hudCountdownNum{font-size:7rem;font-weight:900;line-height:1;color:#ffb703}
+#hudCountdownLab{font-size:1.15rem;font-weight:900;background:rgba(45,22,8,.78);border-radius:99px;padding:5px 18px;margin-top:8px}
+#vidSummary{margin-top:12px}
+#vidSummary .bigresult .num{font-size:2.6rem}
 @media print{html,body{background:#fff!important}.page-watermark{display:none!important}.wrap{max-width:none;padding:0}.wrap>*{display:none!important}#pane-report{display:block!important}#pane-report>*:not(.report-sheet){display:none!important}.report-sheet{border:0;box-shadow:none;border-radius:0;padding:0;margin:0;color:#3d2110;--card:#fffaf1;--ink:#3d2110;--muted:#7a5c42;--line:#ecc9a3;--chip:#fbe3c2;--teal:#c2410c;--teal2:#9a3412;--warnbg:#fdf3e3;--warn:#92400e;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
@@ -152,7 +157,7 @@ details p,details li{font-size:.93rem}
         </div>
       </div>
       <div class="guide" id="itemGuide" style="margin-top:12px"></div>
-      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（結果只報數字含小數，例如 42.3 唸「四十二點三」；有 RSI／CMJ-RSI 會接著報第二個數字，另有偵測狀態提示）</label>
+      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（台語倒數與定位提示；結果只報數字含小數，例如 42.3 唸「四十二點三」；有 RSI／CMJ-RSI 會接著報第二個數字）</label>
     </section>
 
     <section class="card" id="modelBox">
@@ -177,6 +182,12 @@ details p,details li{font-size:.93rem}
     <section class="card">
       <h2><span class="step">3</span>即時相機量測（全螢幕＋聲音回饋）</h2>
       <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。按一次「開始連續量測」即可連續跳：每次落地自動記錄並回到待命，不用再按開始；畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」，按「停止連續量測」結束。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。地面會自動以站立腳掌位置估算；「校準地面」只是可選精修（移動手機、或地面線明顯偏掉時再用），可隨時跳過、8 秒自動結束。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度。</p>
+      <label class="fl">開始前語音倒數（台語）</label>
+      <div class="seg" id="countdownSeg">
+        <button data-countdown="5">5 秒倒數</button>
+        <button data-countdown="10">10 秒倒數</button>
+      </div>
+      <p class="muted">按「開始連續量測」後，先請檢測者企好定位；偵測到人站穩才開始台語倒數，倒數完才開啟自動偵測量測。連續跳的後續每一跳不再倒數。倒數秒數選擇會記住。</p>
       <div id="liveWrap">
         <div id="stage">
           <video id="cam" playsinline muted></video>
@@ -184,6 +195,7 @@ details p,details li{font-size:.93rem}
           <div class="guideframe"><span>全身＋跳箱入鏡</span></div>
           <div class="hud" id="hudTop"><span id="hudDetect">尚未開啟相機</span><div id="hudStats">相機 — fps<br>推論 — fps</div></div>
           <div class="hud" id="hudState"><span id="hudStateTxt">尚未開啟相機</span></div>
+          <div class="hud hidden" id="hudCountdown"><div id="hudCountdownNum">5</div><div id="hudCountdownLab">企穩莫振動</div></div>
           <div class="hud hidden" id="hudResult">
             <span class="lab" id="hudLab">跳躍高度</span>
             <div id="hudBig">—<small> cm</small></div>
@@ -204,12 +216,15 @@ details p,details li{font-size:.93rem}
 
     <section class="card">
       <h2><span class="step">4</span>上傳影片自動分析＋手動修正</h2>
-      <p class="muted">正式紀錄建議用慢動作 240fps 錄影上傳，誤差可降到約 ±0.5 公分。影片只在本機分析。</p>
+      <p class="muted">正式紀錄建議用慢動作 240fps 錄影上傳，誤差可降到約 ±0.5 公分。影片只在本機分析；分析完成會在這裡直接呈現高度／滯空／觸地／RSI／CMJ-RSI，失敗也會顯示原因，可再用逐幀手動修正。</p>
       <input type="file" id="vidInput" accept="video/*" class="hidden">
       <div class="row">
         <button class="btn alt" onclick="document.getElementById('vidInput').click()">選擇影片</button>
         <button class="btn" id="vidAnalyzeBtn" onclick="analyzeVideo()" disabled>自動分析影片</button>
+        <button class="btn alt hidden" id="vidCancelBtn" onclick="cancelVideoAnalysis()">取消分析</button>
       </div>
+      <div class="notice hidden" id="vidNotice"></div>
+      <div id="vidSummary"></div>
       <div class="row">
         <div><label class="fl">影片幀率（逐幀步進用）</label>
           <select id="vidFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option><option value="240">240 fps（慢動作）</option></select></div>
@@ -361,7 +376,7 @@ function renderItems(){
 }
 $("itemGrid").addEventListener("click",function(e){
   var b=e.target.closest("[data-item]");if(!b)return;
-  state.item=itemById(b.dataset.item);renderItems();resetMeasure("已切換項目："+state.item.name);
+  state.item=itemById(b.dataset.item);renderItems();resetMeasure("已切換項目："+state.item.name);if(vidState.url)renderEvtGrid();
 });
 $("profileSeg").addEventListener("click",function(e){
   var b=e.target.closest("[data-profile]");if(!b)return;
@@ -388,11 +403,16 @@ function showTab(name){
 }
 /* 台灣中文語音：優先 zh-TW，其次含 TW／zh-Hant 的中文語音，
    最後才退到其他中文語音；語速 1.2 倍。 */
-var twVoice=null;
+var twVoice=null,nanVoice=null;
 function pickTwVoice(){
   if(!("speechSynthesis" in window))return null;
   var voices=speechSynthesis.getVoices()||[];
   function lang(v){return (v.lang||"").replace(/_/g,"-").toLowerCase();}
+  /* 台語語音優先：裝置若有 nan（閩南語／台語）語音就用它唸台語詞彙；
+     沒有就退到台灣口音 zh-TW，台語詞彙以漢字呈現、數字照唸。 */
+  nanVoice=
+    voices.filter(function(v){return lang(v)==="nan-tw"||lang(v)==="nan-hant-tw";})[0]||
+    voices.filter(function(v){return lang(v).indexOf("nan")===0;})[0]||null;
   twVoice=
     voices.filter(function(v){return lang(v)==="zh-tw";})[0]||
     voices.filter(function(v){return /^zh-(hant-)?tw$/.test(lang(v))||lang(v).indexOf("-tw")>=0;})[0]||
@@ -406,21 +426,27 @@ if("speechSynthesis" in window){
   if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",pickTwVoice);
   else speechSynthesis.onvoiceschanged=pickTwVoice;
 }
-function speak(text){
+/* speak(text, opts)：opts.tw=true 用台語語音（無台語語音退 zh-TW 台灣口音）；
+   opts.rate 預設 1.2 倍；opts.queue=true 不取消前一句（倒數接續用）。 */
+function speak(text,opts){
   if(!$("voiceChk").checked||!("speechSynthesis" in window))return;
+  opts=opts||{};
   try{
-    speechSynthesis.cancel();
+    if(!opts.queue)speechSynthesis.cancel();
     /* 「量測」的量是二聲 liáng，不是四聲 liàng；部分台灣語音會唸錯，
        且 SpeechSynthesis 不支援 SSML 標音，所以只在送入語音的字串裡
        換成同音同調的「良測」（liáng cè），畫面文字不變。 */
     var spoken=String(text).replace(/量測/g,"良測");
     var u=new SpeechSynthesisUtterance(spoken);
-    u.lang="zh-TW";u.rate=1.2;
-    var v=twVoice||pickTwVoice();
+    if(!twVoice&&!nanVoice)pickTwVoice();
+    var v=opts.tw?(nanVoice||twVoice):twVoice;
+    u.lang=v?(v.lang||"zh-TW"):"zh-TW";
+    u.rate=opts.rate||1.2;
     if(v)u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){}
 }
+function speakTw(text,opts){opts=opts||{};opts.tw=true;speak(text,opts);}
 function heightFromFlight(t){return 9.81*t*t/8*100;} /* cm */
 /* 下蹲開始偵測（CMJ-RSI 用）：samples 為 {t,hipY} 序列（hipY 0上1下），
    takeoffT 為離地時間。先找離地前髖部最低點（下蹲底部），以底部前
@@ -1254,7 +1280,9 @@ var live={stream:null,running:false,gen:0,groundY:null,groundAuto:false,
   phase:"idle",prev:null,ev:{},hipBuf:[],settleUntil:0,
   camFps:0,infFps:0,infMs:0,trackFps:null,lastHud:0,
   conf:null,detScore:null,camW:0,camH:0,infW:0,infH:0,errCount:0,canvas:null,
-  announcedPerson:null,personCandidate:null,personCandidateAt:0};
+  announcedPerson:null,personCandidate:null,personCandidateAt:0,
+  pendingArm:false,counting:false,countdownTimers:[],stableSamples:[],
+  lastPromptAt:0,lostSince:0,countdownSec:5};
 function hudState(txt){$("hudStateTxt").textContent=txt;}
 function hudDetect(txt,kind){
   var el=$("hudDetect");el.textContent=txt;
@@ -1271,8 +1299,8 @@ function announcePersonState(person){
   }
   if(now-live.personCandidateAt<(person?400:900))return;
   live.announcedPerson=person;live.personCandidate=null;
-  if(live.armed)return;
-  speak(person?"已偵測到人，可以開始":"未偵測到人");
+  if(live.armed||live.pendingArm)return;
+  speakTw(person?"已偵測著人，請企好定位":"未偵測著人，請全身入鏡");
 }
 function medianOf(a){
   var s=a.slice().sort(function(x,y){return x-y;});
@@ -1283,6 +1311,7 @@ function setGround(y,auto){
   live.groundY=y;live.groundAuto=!!auto;return true;
 }
 function resetMeasure(msg){
+  cancelCountdown(true);
   live.armed=false;live.phase="idle";live.ev={};live.prev=null;live.baseSamples=null;
   live.hipBuf=[];live.settleUntil=0;
   state.session=[];renderSession();$("hudList").textContent="";
@@ -1291,6 +1320,7 @@ function resetMeasure(msg){
   if(live.running)hudState(msg||"按「開始連續量測」後可連續跳（地面自動估算，校準可選）");
 }
 function stopContinuous(msg){
+  cancelCountdown(true);
   live.armed=false;live.phase="idle";live.ev={};live.hipBuf=[];live.settleUntil=0;
   var ab=$("armBtn");if(ab)ab.textContent="開始連續量測";
   if(msg&&live.running)hudState(msg);
@@ -1307,7 +1337,7 @@ function endCalibration(reason,silent){
     if(!silent){
       hudState(reason==="done"?"地面校準完成，按「開始連續量測」後可連續跳"
         :"已結束校準（用目前樣本），按「開始連續量測」後可連續跳");
-      if(reason==="done")speak("校準完成");
+      if(reason==="done")speakTw("校準好矣");
     }
     return;
   }
@@ -1323,6 +1353,7 @@ function endCalibration(reason,silent){
       :"已跳過校準，可直接按「開始連續量測」，站定位後自動估地面");
 }
 function calibrateGround(){
+  cancelCountdown(true);
   if(live.armed)stopContinuous(null);
   endCalibration("cancel",true);
   live.calSamples=[];
@@ -1331,30 +1362,143 @@ function calibrateGround(){
   live.calTimer=setTimeout(function(){endCalibration("timeout");},CAL_TIMEOUT_MS);
 }
 function skipCalibration(){endCalibration("skip");}
+/* ===== 定位＋台語語音倒數（5／10 秒可切換，記住選擇）=====
+   按「開始連續量測」不直接開啟偵測：先請檢測者企好定位，偵測到人
+   且腳踝站穩約 0.8 秒、地面已估算，才開始台語倒數；倒數期間人離開
+   畫面超過約 1.2 秒就中止倒數、回到等待定位。倒數完才 armed 開啟
+   自動偵測量測；連續跳後續每一跳不再倒數。 */
+var COUNTDOWN_KEY="jump_countdown_sec";
+function initCountdownSeg(){
+  var sec=5;
+  try{sec=Number(localStorage.getItem(COUNTDOWN_KEY))===10?10:5;}catch(e){}
+  live.countdownSec=sec;
+  Array.prototype.forEach.call($("countdownSeg").children,function(b){
+    b.classList.toggle("on",Number(b.dataset.countdown)===sec);
+  });
+}
+$("countdownSeg").addEventListener("click",function(e){
+  var b=e.target.closest("[data-countdown]");if(!b)return;
+  live.countdownSec=Number(b.dataset.countdown)===10?10:5;
+  try{localStorage.setItem(COUNTDOWN_KEY,String(live.countdownSec));}catch(err){}
+  Array.prototype.forEach.call(this.children,function(x){
+    x.classList.toggle("on",x===b);});
+  if(live.running&&!live.armed&&!live.pendingArm)
+    hudState("倒數改為 "+live.countdownSec+" 秒（已記住），按「開始連續量測」後定位倒數");
+});
+function cancelCountdown(silent){
+  (live.countdownTimers||[]).forEach(function(t){clearTimeout(t);});
+  live.countdownTimers=[];live.pendingArm=false;live.counting=false;
+  live.stableSamples=[];live.lostSince=0;
+  var hc=$("hudCountdown");if(hc)hc.classList.add("hidden");
+  var ab=$("armBtn");if(ab&&!live.armed)ab.textContent="開始連續量測";
+  if(!silent&&"speechSynthesis" in window){try{speechSynthesis.cancel();}catch(e){}}
+}
+function positioningPrompt(){
+  if(state.item.box&&live.groundY==null)
+    return "請檢測者先佇塗跤企好定位，全身愛入鏡，企穩莫振動。倒數了後才上跳箱。";
+  if(state.item.box)
+    return "請檢測者企好定位，會使佇跳箱頂企好，全身愛入鏡，企穩莫振動。";
+  return "請檢測者企好定位，全身愛入鏡，企穩莫振動。";
+}
 function armMeasure(){
-  /* 連續量測開關：按一次開始，之後每跳完自動記錄並回到待命，
-     不用再按；再按一次停止。不校準也能開始。 */
   if(live.armed){
     var n=state.session.length;
     stopContinuous("連續量測已停止"+(n?"，共 "+n+" 次（已自動存入紀錄）":"")+
       "。按「開始連續量測」可再繼續");
     return;
   }
+  if(live.pendingArm){
+    cancelCountdown(false);
+    hudState("已取消倒數。按「開始連續量測」重新定位倒數");
+    return;
+  }
   if(live.calSamples)endCalibration("skip",true);
   if(live.groundY==null&&live.lastFootY!=null&&Date.now()-live.lastFootAt<6000)
     setGround(live.lastFootY,true);
-  live.armed=true;live.ev={};live.prev=null;live.hipBuf=[];live.settleUntil=0;
+  live.pendingArm=true;live.counting=false;live.stableSamples=[];
+  live.lostSince=0;live.hipBuf=[];live.lastPromptAt=Date.now();
+  $("armBtn").textContent="取消倒數";
+  hudState("等待定位：請檢測者企好定位（全身＋腳踝入鏡、站穩），偵測到人站穩就開始 "+
+    live.countdownSec+" 秒台語倒數，倒數完才開啟自動偵測");
+  speakTw(positioningPrompt());
+}
+function startCountdown(){
+  live.counting=true;live.stableSamples=[];live.lostSince=0;
+  var sec=live.countdownSec,hc=$("hudCountdown");
+  hc.classList.remove("hidden");
+  $("hudCountdownLab").textContent="企穩莫振動";
+  hudState("已定位，台語倒數 "+sec+" 秒，企穩莫振動；倒數完才開啟自動偵測");
+  speakTw("已定位好，準備倒數。");
+  for(var n=sec;n>=1;n--){
+    (function(num){
+      live.countdownTimers.push(setTimeout(function(){
+        if(!live.counting)return;
+        $("hudCountdownNum").textContent=num;
+        speakTw(String(num),{rate:1.0});
+      },800+(sec-num)*1000));
+    })(n);
+  }
+  live.countdownTimers.push(setTimeout(function(){
+    if(!live.counting)return;
+    finishCountdown();
+  },800+sec*1000));
+}
+function finishCountdown(){
+  var onBox=state.item.box&&live.groundY!=null&&live.lastFootY!=null&&
+    live.lastFootY<live.groundY-0.05;
+  cancelCountdown(true);
+  live.armed=true;live.ev={};live.settleUntil=0;
+  /* hipBuf 保留定位／倒數期間的髖部緩衝，CMJ-RSI 的站立平台才抓得到；
+     prev 也保留最後一幀，站上跳箱時 waitDrop 能直接判定落下。 */
   live.baseSamples=(live.groundY==null)?[]:null;
   live.phase=state.item.box?"waitDrop":"waitTakeoff";
   $("armBtn").textContent="停止連續量測";
-  if(live.groundY==null)
-    hudState(state.item.box?"連續量測中：先在地面靜止站一下自動估地面，再站上跳箱走下反跳；跳完自動待命"
-      :"連續量測中：先靜止站一下自動估地面，再起跳；跳完自動待命，可連續跳");
+  if(state.item.box)
+    hudState(onBox?"自動偵測已開啟：從跳箱走下反跳，跳完回到跳箱再來一次（連續量測中）"
+      :"自動偵測已開啟：請上跳箱，走下後快速反跳，跳完回到跳箱再來一次（連續量測中）");
   else
-    hudState((state.item.box?"連續量測中：站上跳箱走下反跳，跳完回到跳箱再來一次，不用再按開始"
-      :"連續量測中：站穩約 1 秒再起跳，跳完自動待命，可連續跳")+
-      (live.groundAuto?"（地面自動估算）":""));
-  speak("開始量測");
+    hudState("自動偵測已開啟：企穩後起跳，跳完自動待命，可連續跳（連續量測中）");
+  speakTw(state.item.box&&!onBox?"開始，請上跳箱。":"開始。");
+}
+/* liveLoop 每幀呼叫：等待定位時判定站穩；倒數中監看人是否離開。 */
+function onPositionSample(person,footY,t){
+  if(!live.pendingArm)return;
+  var now=Date.now();
+  if(live.counting){
+    if(!person||footY==null){
+      if(!live.lostSince)live.lostSince=now;
+      else if(now-live.lostSince>1200){
+        (live.countdownTimers||[]).forEach(function(x){clearTimeout(x);});
+        live.countdownTimers=[];live.counting=false;live.stableSamples=[];
+        live.lostSince=0;live.lastPromptAt=now;
+        $("hudCountdown").classList.add("hidden");
+        hudState("倒數中止：未偵測到人。請檢測者企好定位，站穩後重新倒數");
+        speakTw("未偵測著人，請企好定位，重新倒數。");
+      }
+    }else live.lostSince=0;
+    return;
+  }
+  if(!person||footY==null){
+    live.stableSamples=[];
+    hudState(person?"等待定位：腳踝未入鏡，請退後讓全身＋腳踝入鏡，站穩後自動倒數"
+      :"等待定位：未偵測到人，請檢測者企好定位、全身入鏡，站穩後自動倒數");
+    if(now-live.lastPromptAt>12000){
+      live.lastPromptAt=now;speakTw(positioningPrompt());
+    }
+    return;
+  }
+  live.stableSamples.push({t:t,footY:footY});
+  while(live.stableSamples.length&&live.stableSamples[0].t<t-1.2)
+    live.stableSamples.shift();
+  var ss=live.stableSamples,span=ss.length?ss[ss.length-1].t-ss[0].t:0;
+  var lo=1,hi=0;
+  ss.forEach(function(x){lo=Math.min(lo,x.footY);hi=Math.max(hi,x.footY);});
+  if(live.groundY==null){
+    hudState("等待定位：已偵測到人，企穩莫振動，地面自動估算中…");
+    return;
+  }
+  if(span>=0.8&&hi-lo<=0.025){startCountdown();return;}
+  hudState("等待定位：已偵測到人，請企穩莫振動，站穩就開始 "+live.countdownSec+" 秒台語倒數");
 }
 /* 自動估地面：未量測時以近期腳掌位置的偏低百分位估算站立地面。
    已手動校準就不覆寫；站上跳箱（腳掌明顯高於現有地面線）也不覆寫，
@@ -1390,7 +1534,15 @@ function feedSample(t,footY,hipY){
       "：靜止站立…（可按「跳過校準」或直接開始）");
     return;
   }
-  if(!live.armed){autoGround(footY);live.prev={t:t,footY:footY};return;}
+  if(!live.armed){
+    if(!live.counting)autoGround(footY);
+    /* 定位／倒數期間先緩衝髖部，倒數完起跳時 CMJ-RSI 才有站立平台 */
+    if(live.pendingArm&&!state.item.box&&hipY!=null){
+      live.hipBuf.push({t:t,hipY:hipY});
+      while(live.hipBuf.length&&live.hipBuf[0].t<t-3.5)live.hipBuf.shift();
+    }
+    live.prev={t:t,footY:footY};return;
+  }
   /* CMJ：緩衝髖部位置供下蹲開始判定；落地後 settle 期間不緩衝，
      避免落地吸收的髖部下降被誤認為下一次下蹲。 */
   if(!state.item.box&&live.phase==="waitTakeoff"&&hipY!=null&&t>=live.settleUntil){
@@ -1420,7 +1572,7 @@ function feedSample(t,footY,hipY){
   if(prev&&t>=live.settleUntil){
     var wasAir=prev.footY<airTh,isAir=cur.footY<airTh;
     var wasGround=prev.footY>=landTh,isGround=cur.footY>=landTh;
-    if(live.phase==="waitDrop"&&!wasAir&&isAir){live.phase="falling";hudState("落下中…");}
+    if(live.phase==="waitDrop"&&isAir){live.phase="falling";hudState("落下中…");}
     else if(live.phase==="falling"&&!wasGround&&isGround){
       live.ev.contactStart=crossTime(prev,cur,landTh);live.phase="contact";hudState("觸地！快速反跳");
     }
@@ -1445,7 +1597,7 @@ function feedSample(t,footY,hipY){
           "（連續量測中，按下方「停止連續量測」結束）");
       }else{
         hudState("這次判定異常（滯空時間不合理），已自動待命，站穩後請再跳一次");
-        speak("請重測");
+        speakTw("請閣跳一擺");
       }
     }
   }
@@ -1518,6 +1670,7 @@ function startCamera(){
 }
 function showLiveNotice(msg){var n=$("liveNotice");n.textContent=msg;n.classList.remove("hidden");}
 function stopCamera(){
+  cancelCountdown(true);
   live.running=false;live.gen++;live.armed=false;live.hipBuf=[];live.settleUntil=0;
   $("armBtn").textContent="開始連續量測";
   endCalibration("cancel",true);
@@ -1600,8 +1753,9 @@ function liveLoop(gen){
       if(meta.person)hudDetect("✓ 已偵測到人・追蹤中","ok");
       else hudDetect("⚠ 未偵測到人・退後全身入鏡（全畫面估計中）","warn");
       announcePersonState(meta.person);
+      var footY=null;
       if(meta.person){
-        var a=pts[15],b=pts[16],footY=null;
+        var a=pts[15],b=pts[16];
         if(a.conf>0.25&&b.conf>0.25)footY=Math.max(a.y,b.y);
         else if(a.conf>0.25)footY=a.y;else if(b.conf>0.25)footY=b.y;
         if(footY!=null)feedSample(t0/1000,footY,hipYOf(pts));
@@ -1609,6 +1763,7 @@ function liveLoop(gen){
       }else if(live.calSamples){
         hudState("校準中：未偵測到人，全身入鏡、背景單純，或按「跳過校準」直接開始");
       }
+      onPositionSample(meta.person,footY,t0/1000);
       step();
     }).catch(function(err){
       if(!live.running||gen!==live.gen)return;
@@ -1623,17 +1778,87 @@ function liveLoop(gen){
   step();
 }
 /* ===== 上傳影片分析＋手動修正 ===== */
-var vidState={url:null,series:[],events:{contactStart:null,counterStart:null,takeoff:null,landing:null},analyzing:false};
+var vidState={url:null,name:"",series:[],events:{contactStart:null,counterStart:null,takeoff:null,landing:null},
+  analyzing:false,cancel:false,diag:null,canvas:null};
+function showVidNotice(msg,kind){
+  var n=$("vidNotice");n.textContent=msg;
+  n.className="notice "+(kind||"warn");
+}
+function hideVidNotice(){$("vidNotice").className="notice hidden";}
+function diagText(d){
+  if(!d)return "";
+  var pct=function(x){return d.total?Math.round(x/d.total*100):0;};
+  return "分析 "+d.total+" 幀・偵測到人 "+pct(d.personFrames)+"%・腳踝點位 "+
+    pct(d.footFrames)+"%"+(d.infErrors?"・推論錯誤 "+d.infErrors+" 幀":"")+
+    (d.seekTimeouts?"・跳幀逾時 "+d.seekTimeouts+" 幀":"")+
+    (d.rise!=null?"・腳踝最大上升約畫面高 "+Math.round(d.rise*100)+"%":"")+
+    (d.segments!=null?"・找到騰空段 "+d.segments+" 段":"");
+}
+function vidSummaryHTML(r,diag,note){
+  var html='<div class="notice ok" style="margin:0"><b>影片分析數據（'+esc(r.itemName)+
+    (r.box?"・跳箱 "+r.box+"cm":"")+'）</b></div>';
+  html+='<div class="bigresult" style="margin-top:10px"><div class="num">'+
+    r.heightCm.toFixed(1)+"<small> cm</small></div>"+
+    "<div><b>跳躍高度</b><br><span class='muted'>滯空 "+r.flightMs+" ms</span></div></div>";
+  html+='<div class="statgrid"><div class="stat"><b>'+r.flightMs+' ms</b><span>滯空時間</span></div>';
+  html+='<div class="stat"><b>'+(r.contactMs!=null?r.contactMs+" ms":"—")+
+    '</b><span>觸地時間'+(r.contactMs==null&&r.box?"（未找到落下觸地段）":"")+"</span></div>";
+  html+='<div class="stat"><b>'+(r.rsi!=null?r.rsi.toFixed(2):"—")+'</b><span>RSI</span></div>';
+  html+='<div class="stat"><b>'+(r.tttMs!=null?r.tttMs+" ms":"—")+
+    '</b><span>起跳時間（下蹲開始到離地）</span></div>';
+  html+='<div class="stat"><b>'+(r.cmjRsi!=null?r.cmjRsi.toFixed(2):"—")+
+    '</b><span>CMJ-RSI'+(r.cmjRsi==null&&!r.box?"（下蹲開始未判定）":"")+"</span></div></div>";
+  if(note)html+='<p class="muted">'+esc(note)+"</p>";
+  if(diag)html+='<p class="muted">'+esc(diagText(diag))+"</p>";
+  html+='<p class="muted">下方「量測結果」同步顯示，可儲存紀錄；逐幀手動修正離地／落地幀後重新計算精度最高。</p>';
+  return html;
+}
+function failVid(reason,diag,guidance){
+  showVidNotice("自動分析未產出數據："+reason,"err");
+  $("vidStatus").textContent="自動分析未產出數據："+reason;
+  $("vidSummary").innerHTML='<div class="notice err" style="margin:0"><b>未產出數據</b><br>'+
+    esc(reason)+(guidance?"<br>"+esc(guidance):"")+"</div>"+
+    (diag?'<p class="muted">'+esc(diagText(diag))+"</p>":"")+
+    '<p class="muted">仍可用下方逐幀手動修正：找到離地幀與落地幀按「設為目前幀」，再按「依修正時間重新計算」，一樣會呈現高度／滯空／觸地／RSI／CMJ-RSI。</p>';
+  $("vidSummary").scrollIntoView({behavior:"smooth",block:"center"});
+}
 $("vidInput").addEventListener("change",function(){
   var f=this.files[0];this.value="";if(!f)return;
+  if(vidState.analyzing)cancelVideoAnalysis();
   if(vidState.url)URL.revokeObjectURL(vidState.url);
-  vidState.url=URL.createObjectURL(f);vidState.series=[];
+  vidState.url=URL.createObjectURL(f);vidState.name=f.name;vidState.series=[];
+  vidState.diag=null;
   vidState.events={contactStart:null,counterStart:null,takeoff:null,landing:null};
-  var vid=$("vid");vid.src=vidState.url;
+  var vid=$("vid");
   $("vidStage").classList.remove("hidden");$("manualBox").classList.remove("hidden");
-  $("vidAnalyzeBtn").disabled=false;
-  $("vidStatus").textContent="已選擇影片："+f.name+"。確認幀率與播放速度後按「自動分析影片」，或直接用下方逐幀手動修正。";
+  $("chart").classList.add("hidden");$("vidSummary").innerHTML="";hideVidNotice();
+  $("vidAnalyzeBtn").disabled=true;
+  $("vidStatus").textContent="已選擇影片："+f.name+"（"+(f.size/1048576).toFixed(1)+
+    " MB），讀取影片資訊中…";
   renderEvtGrid();
+  vid.onloadedmetadata=function(){
+    var dur=vid.duration;
+    $("vidAnalyzeBtn").disabled=false;
+    $("vidStatus").textContent="已選擇影片："+f.name+"・"+
+      (isFinite(dur)?dur.toFixed(2)+" 秒":"長度未知")+"・"+
+      (vid.videoWidth?vid.videoWidth+"×"+vid.videoHeight:"解析度未知")+
+      "。確認幀率與播放速度後按「自動分析影片」，或直接用下方逐幀手動修正。";
+    if(!vid.videoWidth)
+      showVidNotice("影片沒有畫面尺寸，可能編碼不被此瀏覽器支援（例如 HEVC／.mov）。請轉成 MP4（H.264）再上傳。","err");
+    else if(!isFinite(dur))
+      showVidNotice("影片長度讀不到（常見於部分 WebM），自動分析可能無法逐幀定位，請改用 MP4 或用逐幀手動修正。","warn");
+  };
+  vid.onerror=function(){
+    $("vidAnalyzeBtn").disabled=true;
+    failVid("影片無法解碼（格式或編碼不被此瀏覽器支援）。",null,
+      "請將影片轉成 MP4（H.264）再上傳；慢動作影片請從相簿以原始檔案匯出。");
+  };
+  vid.src=vidState.url;
+  try{vid.load();}catch(e){}
+  setTimeout(function(){
+    if(vidState.url&&vid.readyState<1)
+      showVidNotice("影片資訊讀取較久，若一直無法播放，可能是編碼不支援，請轉成 MP4（H.264）再試。","warn");
+  },8000);
 });
 function evtDefs(){
   var d=[];
@@ -1654,7 +1879,7 @@ function renderEvtGrid(){
 function setEvtFromVideo(key){
   var t=$("vid").currentTime;vidState.events[key]=t;
   var inp=$("evt-"+key);if(inp)inp.value=t.toFixed(3);
-  drawChart();
+  drawChart(vidState.diag?vidState.diag.ground:null);
 }
 function readEvts(){
   var ev={};
@@ -1667,118 +1892,298 @@ function readEvts(){
 }
 function recalcManual(){
   var ev=readEvts(),speed=Number($("vidSpeed").value)||1;
-  if(ev.takeoff==null||ev.landing==null){$("vidStatus").textContent="請先設定離地與落地時間（可用「設為目前幀」）。";return;}
+  if(ev.takeoff==null||ev.landing==null){
+    showVidNotice("請先設定離地與落地時間（逐幀找到關鍵幀後按「設為目前幀」）。","warn");
+    return;
+  }
+  if(ev.landing<=ev.takeoff){
+    showVidNotice("落地時間必須在離地之後，請檢查兩個時間。","err");return;
+  }
+  if(ev.contactStart!=null&&ev.contactStart>=ev.takeoff){
+    showVidNotice("觸地開始必須在離地（反跳）之前，請檢查。","err");return;
+  }
+  if(ev.counterStart!=null&&ev.counterStart>=ev.takeoff){
+    showVidNotice("下蹲開始必須在離地之前，請檢查。","err");return;
+  }
   var real={contactStart:ev.contactStart!=null?ev.contactStart/speed:null,
             counterStart:ev.counterStart!=null?ev.counterStart/speed:null,
             takeoff:ev.takeoff/speed,landing:ev.landing/speed};
+  var flightMs=Math.round((real.landing-real.takeoff)*1000);
   var r=makeResult(real,"影片手動修正");
-  if(!r){$("vidStatus").textContent="時間不合理：落地必須在離地之後，滯空約 0.12–1.4 秒，請檢查。";return;}
+  if(!r){
+    failVid("手動時間換算滯空 "+flightMs+" ms，不在合理範圍（約 120–1400 ms）。",
+      vidState.diag,"請確認離地／落地幀，以及「檔案播放速度」倍率是否正確（慢動作放慢 4／8 倍要選對）。");
+    return;
+  }
+  hideVidNotice();
   showResult(r,"影片手動修正");announceResult(r);
-  $("vidStatus").textContent="已依手動修正時間重新計算。";
-  $("resultCard").scrollIntoView({behavior:"smooth"});
+  $("vidSummary").innerHTML=vidSummaryHTML(r,vidState.diag,"已依手動修正時間重新計算。");
+  $("vidStatus").textContent="已依手動修正時間重新計算，數據如上。";
+  $("vidSummary").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function stepFrame(n){
   var vid=$("vid");vid.pause();
   var fps=Number($("vidFps").value)||30;
-  vid.currentTime=Math.max(0,Math.min(vid.duration||0,vid.currentTime+n/fps));
+  var dur=isFinite(vid.duration)?vid.duration:vid.currentTime+Math.abs(n)/fps;
+  vid.currentTime=Math.max(0,Math.min(dur,vid.currentTime+n/fps));
 }
 function toggleVidPlay(){var v=$("vid");v.paused?v.play():v.pause();}
-$("vid").addEventListener("timeupdate",function(){
-  $("vidTime").textContent="目前時間 "+this.currentTime.toFixed(3)+" 秒"+(this.duration?"／全長 "+this.duration.toFixed(2)+" 秒":"");
-});
-function seekTo(vid,t){
+function updateVidTime(){
+  var v=$("vid");
+  $("vidTime").textContent="目前時間 "+v.currentTime.toFixed(3)+" 秒"+
+    (isFinite(v.duration)&&v.duration?"／全長 "+v.duration.toFixed(2)+" 秒":"");
+}
+$("vid").addEventListener("timeupdate",updateVidTime);
+$("vid").addEventListener("seeked",updateVidTime);
+/* 跳到指定時間並等該幀真的呈現（seeked 或 requestVideoFrameCallback），
+   逾時也 resolve 並回報 false，讓分析能繼續並在診斷裡註記，不卡死。 */
+function seekFrame(vid,t){
   return new Promise(function(resolve){
+    if(vid.readyState>=2&&Math.abs(vid.currentTime-t)<0.002){resolve(true);return;}
     var done=false;
-    function ok(){if(!done){done=true;vid.removeEventListener("seeked",ok);resolve();}}
-    vid.addEventListener("seeked",ok);
-    vid.currentTime=t;
-    setTimeout(ok,1500);
+    function ok(val){
+      if(done)return;done=true;
+      vid.removeEventListener("seeked",onSeeked);
+      vid.removeEventListener("error",onErr);
+      resolve(val);
+    }
+    function onSeeked(){ok(true);}
+    function onErr(){ok(false);}
+    vid.addEventListener("seeked",onSeeked);
+    vid.addEventListener("error",onErr);
+    if(vid.requestVideoFrameCallback)
+      vid.requestVideoFrameCallback(function(){ok(true);});
+    try{vid.currentTime=t;}catch(e){ok(false);return;}
+    setTimeout(function(){ok(vid.readyState>=2);},1200);
+  });
+}
+function cancelVideoAnalysis(){vidState.cancel=true;}
+function waitVideoMetadata(vid){
+  return new Promise(function(resolve,reject){
+    if(vid.readyState>=1&&vid.videoWidth){resolve();return;}
+    var done=false;
+    var timer=setTimeout(function(){
+      if(!done){done=true;reject(new Error("影片資訊讀取逾時（10 秒），可能編碼不被支援，請轉成 MP4（H.264）再試"));}
+    },10000);
+    vid.addEventListener("loadedmetadata",function(){
+      if(!done){done=true;clearTimeout(timer);resolve();}
+    },{once:true});
+    vid.addEventListener("error",function(){
+      if(!done){done=true;clearTimeout(timer);
+        reject(new Error("影片無法解碼（格式或編碼不被此瀏覽器支援），請轉成 MP4（H.264）再試"));}
+    },{once:true});
   });
 }
 function analyzeVideo(){
   var vid=$("vid");
   if(!vidState.url||vidState.analyzing)return;
-  vidState.analyzing=true;$("vidAnalyzeBtn").disabled=true;
+  vidState.analyzing=true;vidState.cancel=false;
+  $("vidAnalyzeBtn").disabled=true;
+  $("vidCancelBtn").classList.remove("hidden");
   $("vidProg").classList.remove("hidden");$("vidProg").value=0;
-  $("vidStatus").textContent="分析中：載入模型並逐幀抓點…";
+  $("vidSummary").innerHTML="";hideVidNotice();
+  $("vidStatus").textContent="分析中：載入 AI 模型…";
+  var diag={total:0,personFrames:0,footFrames:0,infErrors:0,seekTimeouts:0};
   loadModels(false).then(function(){
-    return new Promise(function(resolve){
-      if(vid.readyState>=1&&vid.duration)resolve();
-      else vid.addEventListener("loadedmetadata",function(){resolve();},{once:true});
-    });
+    $("vidStatus").textContent="分析中：讀取影片並逐幀抓點…";
+    return waitVideoMetadata(vid);
   }).then(function(){
+    var dur=vid.duration;
+    if(!isFinite(dur)||dur<0.3)
+      throw new Error("讀不到影片長度（"+dur+"），無法逐幀分析。請改用 MP4，或用逐幀手動修正");
+    if(!vid.videoWidth||!vid.videoHeight)
+      throw new Error("影片沒有畫面尺寸，編碼可能不被支援。請轉成 MP4（H.264）再試");
     vid.pause();resetTracking();
-    var fps=Number($("vidFps").value)||30,dur=vid.duration||0;
-    var step=1/fps,total=Math.floor(dur/step)+1;
-    if(total>1500){step=dur/1500;total=1500;}
-    var series=[],i=0;
+    var fps=Number($("vidFps").value)||30,speed=Number($("vidSpeed").value)||1;
+    var step=1/fps,total=Math.floor(dur/step)+1,MAXF=1200;
+    if(total>MAXF){step=dur/MAXF;total=MAXF;}
+    diag.total=total;diag.speed=speed;diag.stepMs=Math.round(step/speed*1000);
+    /* 推論幀縮到最長邊 640，跟即時相機一致，避免 4K 影片逐幀卡頓 */
+    var scale=Math.min(1,640/Math.max(vid.videoWidth,vid.videoHeight));
+    var fw=Math.max(2,Math.round(vid.videoWidth*scale)),
+        fh=Math.max(2,Math.round(vid.videoHeight*scale));
+    if(!vidState.canvas)vidState.canvas=document.createElement("canvas");
+    var fc=vidState.canvas;fc.width=fw;fc.height=fh;
+    var series=[],i=0,consecErr=0,lastErr=null;
     function next(){
-      if(i>=total){
-        vidState.series=series;vidState.analyzing=false;
-        $("vidAnalyzeBtn").disabled=false;$("vidProg").classList.add("hidden");
-        autoDetectEvents(series);
+      if(vidState.cancel){
+        finish();$("vidStatus").textContent="已取消自動分析。可用下方逐幀手動修正。";
+        showVidNotice("已取消自動分析，未產出數據；可用逐幀手動修正計算。","warn");
         return;
       }
-      var t=Math.min(dur,i*step);
-      seekTo(vid,t).then(function(){
-        return poseTracked(vid,vid.videoWidth,vid.videoHeight).catch(function(){return null;});
+      if(i>=total){
+        vidState.series=series;vidState.diag=diag;finish();
+        autoDetectEvents(series,diag);
+        return;
+      }
+      var t=Math.min(Math.max(0,dur-0.001),i*step);
+      seekFrame(vid,t).then(function(seekOk){
+        if(!seekOk)diag.seekTimeouts++;
+        try{fc.getContext("2d").drawImage(vid,0,0,fw,fh);}
+        catch(e){throw e;}
+        return poseTracked(fc,fw,fh);
       }).then(function(pts){
+        consecErr=0;
         var footY=null,hipY=null;
-        /* 全畫面備援的假點位不進判定序列，避免污染離地／落地偵測 */
         if(pts&&pts._meta&&pts._meta.person){
+          diag.personFrames++;
           var a=pts[15],b=pts[16];
           if(a.conf>0.25&&b.conf>0.25)footY=Math.max(a.y,b.y);
           else if(a.conf>0.25)footY=a.y;else if(b.conf>0.25)footY=b.y;
+          if(footY!=null)diag.footFrames++;
           hipY=hipYOf(pts);
         }
         series.push({t:t,footY:footY,hipY:hipY});
         i++;$("vidProg").value=Math.round(i/total*100);
-        $("vidStatus").textContent="分析中：第 "+i+"／"+total+" 幀（"+t.toFixed(2)+" 秒）";
+        if(i%5===0||i===total)
+          $("vidStatus").textContent="分析中：第 "+i+"／"+total+" 幀（"+
+            Math.round(i/total*100)+"%・"+t.toFixed(2)+" 秒・偵測到人 "+
+            diag.personFrames+" 幀）";
+        next();
+      }).catch(function(err){
+        diag.infErrors++;consecErr++;lastErr=err;
+        series.push({t:t,footY:null,hipY:null});
+        i++;
+        if(consecErr>=15){
+          vidState.series=series;vidState.diag=diag;finish();
+          failVid("逐幀推論連續失敗（"+errText(lastErr)+"）。",diag,
+            "請確認 AI 模型已載入完成，或重新整理後再分析；也可先用逐幀手動修正。");
+          return;
+        }
         next();
       });
     }
+    function finish(){
+      vidState.analyzing=false;
+      $("vidAnalyzeBtn").disabled=false;
+      $("vidCancelBtn").classList.add("hidden");
+      $("vidProg").classList.add("hidden");
+    }
     next();
   }).catch(function(err){
-    vidState.analyzing=false;$("vidAnalyzeBtn").disabled=false;
+    vidState.analyzing=false;vidState.diag=diag;
+    $("vidAnalyzeBtn").disabled=false;
+    $("vidCancelBtn").classList.add("hidden");
     $("vidProg").classList.add("hidden");
-    $("vidStatus").textContent="自動分析失敗（"+errText(err)+"）。仍可用下方逐幀手動修正。";
+    failVid(errText(err),diag.total?diag:null,
+      "確認模型載入、影片格式（MP4 H.264）與網路後重試，或用逐幀手動修正。");
   });
 }
-function autoDetectEvents(series){
-  var ys=series.filter(function(s){return s.footY!=null;}).map(function(s){return s.footY;})
-    .sort(function(a,b){return a-b;});
-  if(ys.length<5){$("vidStatus").textContent="未偵測到足夠的人體點位，請確認全身入鏡，或用手動修正。";drawChart();return;}
-  var ground=ys[Math.floor(ys.length*0.95)];
-  var airTh=ground-0.035,landTh=ground-0.015;
-  var phase=state.item.box?"waitDrop":"waitTakeoff",ev={},prev=null;
-  for(var i=0;i<series.length;i++){
-    var s=series[i];if(s.footY==null)continue;
-    if(prev){
-      var wasAir=prev.footY<airTh,isAir=s.footY<airTh;
-      var wasGround=prev.footY>=landTh,isGround=s.footY>=landTh;
-      if(phase==="waitDrop"&&!wasAir&&isAir)phase="falling";
-      else if(phase==="falling"&&!wasGround&&isGround){ev.contactStart=crossTime(prev,s,landTh);phase="contact";}
-      else if((phase==="waitTakeoff"||phase==="contact")&&!wasAir&&isAir){ev.takeoff=crossTime(prev,s,airTh);phase="flight";}
-      else if(phase==="flight"&&!wasGround&&isGround){ev.landing=crossTime(prev,s,landTh);break;}
+/* 找騰空段：腳踝升過 airTh 開始、落回 landTh 結束（遲滯＋時間插值）。
+   pts 為有效點位序列 {t,footY}。回傳 [{start,end,minY}]，end 為 null
+   表示影片結束時還在空中（不完整）。 */
+function findAirSegments(pts,airTh,landTh){
+  var segs=[],cur=null,prev=null;
+  pts.forEach(function(s){
+    if(!cur&&s.footY<airTh&&(!prev||prev.footY>=airTh))
+      /* 影片一開始就站在跳箱上（已高於門檻）也要算一段，
+         DJ 的落下段才不會漏掉、觸地／RSI 才算得出來 */
+      cur={start:prev?crossTime(prev,s,airTh):s.t,end:null,minY:s.footY};
+    else if(cur){
+      if(s.footY<cur.minY)cur.minY=s.footY;
+      if(prev&&prev.footY<landTh&&s.footY>=landTh){
+        cur.end=crossTime(prev,s,landTh);segs.push(cur);cur=null;
+      }
     }
     prev=s;
+  });
+  if(cur)segs.push(cur);
+  return segs;
+}
+/* 從騰空段挑出這次跳躍：CMJ 取最長騰空段；DJ／Depth 取「落下段＋
+   短觸地＋反跳段」的反跳段，找不到配對就取最長段但觸地／RSI 從缺。 */
+function pickJumpSegment(segs,speed,isBox,ground){
+  var complete=segs.filter(function(g){
+    if(g.end==null)return false;
+    var dur=(g.end-g.start)/speed;
+    return dur>=0.08&&dur<=1.5;
+  });
+  if(!complete.length)return null;
+  function longest(list){
+    return list.reduce(function(a,b){
+      return (b.end-b.start)>(a.end-a.start)?b:a;});
   }
-  if(!state.item.box&&ev.takeoff!=null)
-    ev.counterStart=detectCounterStart(series,ev.takeoff);
+  if(isBox){
+    var best=null;
+    for(var i=1;i<complete.length;i++){
+      var contact=(complete[i].start-complete[i-1].end)/speed;
+      var flight=(complete[i].end-complete[i].start)/speed;
+      if(contact>=0.04&&contact<=1.2&&flight>=0.12&&
+         (!best||flight>best.flight))
+        best={seg:complete[i],prev:complete[i-1],flight:flight};
+    }
+    if(best)return{ev:{contactStart:best.prev.end,takeoff:best.seg.start,
+      landing:best.seg.end},note:null};
+    var seg=longest(complete);
+    return{ev:{contactStart:null,takeoff:seg.start,landing:seg.end},
+      note:"未找到落下觸地段（可能影片從反跳才開始，或落下段點位中斷），觸地時間與 RSI 無法計算，高度仍以滯空時間呈現。"};
+  }
+  var seg2=longest(complete);
+  return{ev:{contactStart:null,takeoff:seg2.start,landing:seg2.end},note:null};
+}
+function autoDetectEvents(series,diag){
+  diag=diag||{total:series.length,personFrames:0,footFrames:0,infErrors:0,seekTimeouts:0};
+  var speed=Number($("vidSpeed").value)||1;
+  var valid=series.filter(function(s){return s.footY!=null;});
+  if(valid.length<8){
+    drawChart();
+    failVid("逐幀分析抓到的腳踝點位太少（"+valid.length+" 幀），無法判定離地／落地。",diag,
+      "請確認側面拍攝、全身＋腳踝完整入鏡、光線充足、背景單純；或用逐幀手動修正。");
+    return;
+  }
+  /* 中位數平滑去單幀尖峰，避免假騰空段 */
+  var pts=valid.map(function(s,i){
+    var w=[valid[Math.max(0,i-1)].footY,s.footY,
+           valid[Math.min(valid.length-1,i+1)].footY].sort(function(a,b){return a-b;});
+    return{t:s.t,footY:w[1],hipY:s.hipY};
+  });
+  var ys=pts.map(function(s){return s.footY;}).sort(function(a,b){return a-b;});
+  var ground=ys[Math.floor(ys.length*0.92)];
+  var minY=ys[Math.floor(ys.length*0.02)];
+  var rise=ground-minY;
+  diag.ground=ground;diag.rise=rise;
+  if(rise<0.018){
+    drawChart(ground);
+    failVid("腳踝上升幅度太小（約畫面高 "+Math.round(rise*100)+
+      "%），判定不到離地。",diag,
+      "請靠近一點拍（全身佔畫面大部分、距離 3–4 公尺）、確認影片含完整起跳與落地，或用逐幀手動修正。");
+    return;
+  }
+  /* 自適應門檻：人站得遠、上升幅度小時門檻跟著縮小，不再整段漏判 */
+  var airTh=ground-Math.min(0.035,Math.max(0.012,rise*0.30));
+  var landTh=ground-Math.min(0.015,Math.max(0.006,rise*0.15));
+  var segs=findAirSegments(pts,airTh,landTh);
+  diag.segments=segs.length;
+  var picked=pickJumpSegment(segs,speed,state.item.box,ground);
+  if(!picked){
+    drawChart(ground);
+    failVid("未找到完整的離地→落地騰空段（找到 "+segs.length+" 段，"+
+      (segs.some(function(g){return g.end==null;})?"含未落地就結束的段":"皆太短或不合理")+
+      "）。",diag,
+      "請確認影片含完整起跳與落地、落地沒有出鏡、幀率／播放速度設定正確，或用逐幀手動修正。");
+    return;
+  }
+  var ev=picked.ev;
+  if(!state.item.box)ev.counterStart=detectCounterStart(pts,ev.takeoff);
   vidState.events={contactStart:ev.contactStart!=null?ev.contactStart:null,
     counterStart:ev.counterStart!=null?ev.counterStart:null,
-    takeoff:ev.takeoff!=null?ev.takeoff:null,landing:ev.landing!=null?ev.landing:null};
+    takeoff:ev.takeoff,landing:ev.landing};
   renderEvtGrid();drawChart(ground);
-  if(ev.takeoff!=null&&ev.landing!=null){
-    var speed=Number($("vidSpeed").value)||1;
-    var r=makeResult({contactStart:ev.contactStart!=null?ev.contactStart/speed:null,
-      counterStart:ev.counterStart!=null?ev.counterStart/speed:null,
-      takeoff:ev.takeoff/speed,landing:ev.landing/speed},"影片自動分析");
-    if(r){showResult(r,"影片自動分析");announceResult(r);
-      $("vidStatus").textContent="自動分析完成。可用逐幀手動修正離地／落地幀後重新計算，精度最高。";
-      $("resultCard").scrollIntoView({behavior:"smooth"});return;}
+  var real={contactStart:ev.contactStart!=null?ev.contactStart/speed:null,
+    counterStart:ev.counterStart!=null?ev.counterStart/speed:null,
+    takeoff:ev.takeoff/speed,landing:ev.landing/speed};
+  var r=makeResult(real,"影片自動分析");
+  if(!r){
+    failVid("判定滯空 "+Math.round((real.landing-real.takeoff)*1000)+
+      " ms 不在合理範圍（約 120–1400 ms）。",diag,
+      "多半是「檔案播放速度」倍率選錯（慢動作放慢 4／8 倍要選對），或離地／落地段挑錯；下方時間已填入，可逐幀修正後重新計算。");
+    return;
   }
-  $("vidStatus").textContent="自動判定未找到完整跳躍（可能影片含多段動作或點位不穩）。請用逐幀手動設定離地／落地幀。";
+  hideVidNotice();
+  showResult(r,"影片自動分析");announceResult(r);
+  $("vidSummary").innerHTML=vidSummaryHTML(r,diag,picked.note);
+  $("vidStatus").textContent="自動分析完成，數據如上。可用逐幀手動修正離地／落地幀後重新計算，精度最高。";
+  $("vidSummary").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function drawChart(ground){
   var cv=$("chart"),series=vidState.series;
@@ -1788,6 +2193,7 @@ function drawChart(ground){
   var ctx=cv.getContext("2d");ctx.clearRect(0,0,w,h);
   var tMax=series[series.length-1].t||1;
   var ys=series.filter(function(s){return s.footY!=null;}).map(function(s){return s.footY;});
+  if(ys.length<2){cv.classList.add("hidden");return;}
   var yMin=Math.min.apply(null,ys),yMax=Math.max.apply(null,ys);
   var pad=(yMax-yMin)*0.15+0.01;yMin-=pad;yMax+=pad;
   function X(t){return 30+(t/tMax)*(w-60);}
@@ -2026,7 +2432,7 @@ function shareReportPNG(){
     },"image/png");
   });
 }
-renderItems();renderRecords();renderReport();renderSession();
+initCountdownSeg();renderItems();renderRecords();renderReport();renderSession();
 </script>
 </body>
 </html>
