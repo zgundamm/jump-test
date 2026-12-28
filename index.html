@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hank運動訓練空間｜跳躍檢測 Jump</title>
+<title>Hank Motion Lab｜跳躍檢測 JUMP</title>
+<link rel="manifest" href="assets/manifest.webmanifest">
+<meta name="theme-color" content="#f97316">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JUMP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -13,6 +22,7 @@
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
 .wrap{max-width:880px;margin:0 auto;padding:14px 14px 110px}
 .brand{display:flex;align-items:center;gap:9px;margin:2px 0 6px;color:var(--teal2);font-weight:900;font-size:1.02rem;letter-spacing:.04em}
+.brand-module{display:inline-block;background:var(--teal);color:#fff;border-radius:99px;padding:2px 11px;font-size:.78rem;letter-spacing:.14em}
 .brand-logo{display:block;width:54px;height:54px;border-radius:50%;overflow:hidden;background:#0a1628;flex:none}
 .page-watermark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80vmin,600px);height:min(80vmin,600px);border-radius:50%;overflow:hidden;opacity:.07;pointer-events:none;z-index:40;user-select:none}
 @media(prefers-color-scheme:dark){.page-watermark{opacity:.1}}
@@ -137,8 +147,8 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 <body>
 <span class="page-watermark" data-logo aria-hidden="true"></span>
 <div class="wrap">
-  <p class="brand"><span class="brand-logo" data-logo role="img" aria-label="Hank運動訓練空間 Logo"></span>Hank運動訓練空間</p>
-  <h1>跳躍檢測 Jump</h1>
+  <p class="brand"><span class="brand-logo" data-logo role="img" aria-label="Hank Motion Lab Logo"></span>Hank Motion Lab <span class="brand-module">JUMP</span></p>
+  <h1>跳躍檢測 JUMP</h1>
   <p class="sub">CMJ（擺手／不擺手）・Drop Jump・Depth Jump｜RTMPose 本機即時分析，影像不上傳。高度以滯空時間換算：h = 9.81 × t² ÷ 8。</p>
 
   <div class="tabs" role="tablist">
@@ -322,8 +332,8 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
       <span class="report-watermark" data-logo aria-hidden="true"></span>
       <div class="report-head">
         <div class="report-title">
-          <span class="report-logo" data-logo role="img" aria-label="Hank運動訓練空間 Logo"></span>
-          <div><p class="report-brand">Hank運動訓練空間</p><h2>跳躍檢測報告</h2>
+          <span class="report-logo" data-logo role="img" aria-label="Hank Motion Lab Logo"></span>
+          <div><p class="report-brand">Hank Motion Lab</p><h2>JUMP 跳躍檢測報告</h2>
           <p class="muted" id="reportMeta" style="margin:2px 0 0"></p></div>
         </div>
         <div class="muted" id="reportProfile" style="text-align:right"></div>
@@ -334,11 +344,11 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         <span class="qr-row">
           <span class="line-qr-wrap">
             <span class="line-qr line-qr-svg" data-line-qr role="img" aria-label="LINE 官方 @oos1684u QR Code"></span>
-            <span><b>Hank運動訓練空間・跳躍檢測</b><br>LINE 官方 @oos1684u<br><span class="muted">掃描 QR Code 加入，預約訓練與檢測</span></span>
+            <span><b>Hank Motion Lab・JUMP</b><br>LINE 官方 @oos1684u<br><span class="muted">掃描 QR Code 加入，預約訓練與檢測</span></span>
           </span>
           <span class="line-qr-wrap">
             <span class="line-qr ig-qr" data-ig-qr role="img" aria-label="IG 官方 @HANKPERFORMANCELAB QR Code"></span>
-            <span><b>Hank運動訓練空間・官方 IG</b><br>@HANKPERFORMANCELAB<br><span class="muted">掃描 QR Code 追蹤</span></span>
+            <span><b>Hank Motion Lab・官方 IG</b><br>@HANKPERFORMANCELAB<br><span class="muted">掃描 QR Code 追蹤</span></span>
           </span>
         </span>
       </div>
@@ -351,7 +361,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
     <p class="muted">報告以每項目最佳一筆紀錄組成；尚無紀錄的項目顯示未檢測。</p>
   </div>
 
-  <p class="foot">Hank運動訓練空間・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・參考分級僅供對照<br>
+  <p class="foot">Hank Motion Lab・JUMP・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・參考分級僅供對照<br>
     <span class="qr-row">
       <span class="line-qr-wrap">
         <span class="line-qr line-qr-svg" data-line-qr role="img" aria-label="LINE 官方 @oos1684u QR Code"></span>
@@ -394,8 +404,8 @@ function logoSvg(){
     '<rect x="0" y="0" width="512" height="512" fill="#0a1628"/>'+
     '<circle cx="256" cy="256" r="228" fill="none" stroke="#3b9eff" stroke-width="7"/>'+
     '<text x="256" y="230" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="90" font-weight="800" fill="#ffffff">Hank</text>'+
-    '<text x="256" y="302" text-anchor="middle" font-family="\"Noto Sans TC\",\"PingFang TC\",\"Microsoft JhengHei\",sans-serif" font-size="60" font-weight="700" fill="#ffffff">運動訓練空間</text>'+
-    '<text x="256" y="340" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="27" letter-spacing="1" fill="#3b9eff">HANK PERFORMANCE LAB</text></svg>';
+    '<text x="256" y="302" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="800" letter-spacing="2" fill="#ffffff">MOTION LAB</text>'+
+    '<text x="256" y="340" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="34" letter-spacing="10" fill="#3b9eff">JUMP</text></svg>';
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-line-qr]"),function(el){
   el.innerHTML=lineQrSvg();
@@ -2810,9 +2820,9 @@ function reportCanvas(){
       ctx.fillStyle="#ffffff";ctx.fillRect(40,40,W-80,H-80);
       try{ctx.save();ctx.beginPath();ctx.arc(140,140,64,0,7);ctx.clip();ctx.drawImage(logo,76,76,128,128);ctx.restore();}catch(e){}
       ctx.fillStyle="#9a3412";ctx.font="900 34px 'Noto Sans TC',sans-serif";
-      ctx.fillText("Hank運動訓練空間",230,125);
+      ctx.fillText("Hank Motion Lab",230,125);
       ctx.fillStyle="#3d2110";ctx.font="900 52px 'Noto Sans TC',sans-serif";
-      ctx.fillText("跳躍檢測報告",230,185);
+      ctx.fillText("JUMP 跳躍檢測報告",230,185);
       var now=new Date();
       ctx.fillStyle="#7a5c42";ctx.font="28px 'Noto Sans TC',sans-serif";
       ctx.fillText(now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+"・評測標準："+GRADES[state.profile].label,80,250);
@@ -2858,7 +2868,7 @@ function downloadReportPNG(){
   reportCanvas().then(function(cv){
     cv.toBlob(function(blob){
       var a=document.createElement("a");
-      a.href=URL.createObjectURL(blob);a.download="跳躍檢測報告.png";a.click();
+      a.href=URL.createObjectURL(blob);a.download="Hank Motion Lab JUMP 跳躍檢測報告.png";a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
     },"image/png");
   });
@@ -2866,9 +2876,9 @@ function downloadReportPNG(){
 function shareReportPNG(){
   reportCanvas().then(function(cv){
     cv.toBlob(function(blob){
-      var file=new File([blob],"跳躍檢測報告.png",{type:"image/png"});
+      var file=new File([blob],"Hank Motion Lab JUMP 跳躍檢測報告.png",{type:"image/png"});
       if(navigator.canShare&&navigator.canShare({files:[file]}))
-        navigator.share({files:[file],title:"跳躍檢測報告"}).catch(function(){});
+        navigator.share({files:[file],title:"Hank Motion Lab JUMP 跳躍檢測報告"}).catch(function(){});
       else downloadReportPNG();
     },"image/png");
   });
