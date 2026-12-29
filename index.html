@@ -95,6 +95,10 @@ progress::-moz-progress-bar{background:var(--teal);border-radius:99px}
 #liveWrap.live-full #liveBtns{position:absolute;left:0;right:0;bottom:0;z-index:7;margin:0;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(transparent,rgba(0,0,0,.72) 38%)}
 #liveWrap.live-full #liveBtns .btn{min-height:56px}
 #liveWrap.live-full #liveBtns .btn.alt{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)}
+/* 下載影片按鍵狀態：錄製中紅底顯示時間，錄好後白框提示可下載（照 ROM） */
+#liveBtns .btn.recording{background:#b91c1c;color:#fff;border:1px solid #fca5a5}
+#liveWrap.live-full #liveBtns .btn.videoready{box-shadow:inset 0 0 0 2px #fff}
+#liveBtns .btn.videoready{box-shadow:inset 0 0 0 2px var(--teal)}
 .bigresult{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .bigresult .num{font-size:3.4rem;font-weight:900;line-height:1;color:var(--teal2)}
 .bigresult .num small{font-size:1.3rem}
@@ -208,7 +212,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 
     <section class="card">
       <h2><span class="step">3</span>即時相機量測（全螢幕＋聲音回饋）</h2>
-      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。量測模式可選「連續量測」或「單次量測」：連續量測按一次開始即可連續跳，每次落地自動記錄並回到待命、語音只報數據數字；單次量測每次都要按開始，就定位倒數、偵測到人後語音提示「請開始」，跳完報數據就結束這一次。畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。地面會自動以站立腳掌位置估算；「校準地面」只是可選精修（移動手機、或地面線明顯偏掉時再用），可隨時跳過、8 秒自動結束。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度。</p>
+      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。量測模式可選「連續量測」或「單次量測」：連續量測按一次開始即可連續跳，每次落地自動記錄並回到待命、語音只報數據數字；單次量測每次都要按開始，就定位倒數、偵測到人後語音提示「請開始」，跳完報數據就結束這一次。畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。地面會自動以站立腳掌位置估算；「校準地面」只是可選精修（移動手機、或地面線明顯偏掉時再用），可隨時跳過、8 秒自動結束。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度。語音提示「請開始」時自動錄製量測過程影片（相機畫面＋骨架＋數據），量測結束按「下載影片」存檔（MP4 優先、WebM 備援）。</p>
       <label class="fl">量測模式</label>
       <div class="seg" id="modeSeg">
         <button data-mode="continuous">連續量測</button>
@@ -240,6 +244,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
           <button class="btn alt hidden" id="calBtn" onclick="calibrateGround()">校準地面（可選）</button>
           <button class="btn alt hidden" id="skipCalBtn" onclick="skipCalibration()">跳過校準</button>
           <button class="btn lime hidden" id="armBtn" onclick="armMeasure()">開始連續量測</button>
+          <button class="btn alt hidden" id="liveDownloadBtn" aria-label="下載影片（語音提示開始後自動錄製）" onclick="onLiveVideoBtn()">下載影片</button>
           <button class="btn hidden" id="modelRetryBtn" onclick="retryLiveModel()">模型載入失敗，重試載入</button>
         </div>
       </div>
@@ -312,6 +317,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         <li><b>背景與光線</b>：背景單純、光線充足、避免逆光；穿合身衣物與對比色鞋子，腳踝點位更準。</li>
         <li><b>跳箱高度實測</b>：以捲尺確認 15／30／45／60cm 實際高度；Drop Jump 從箱上「走下」不要跳下，落地快速反跳。</li>
         <li><b>重複量測</b>：用連續量測連跳多次，畫面即時顯示本次／最佳／平均與清單；每項建議做 3 次取最佳或中位數，次間休息 30–60 秒，避免疲勞影響。CMJ 起跳前先站穩約 1 秒，CMJ-RSI 的下蹲開始判定才準。</li>
+        <li><b>檢測過程影片</b>：就定位倒數完、語音提示「請開始／請開始第一跳」時，系統自動開始錄製實際量測畫面（相機畫面＋骨架＋地面線＋數據面板）；單次量測跳完顯示數據後自動停止，連續量測按「停止連續量測」時停止。下方按鍵錄製中會顯示「● 錄製中」時間，錄好後按「下載影片」存檔（MP4 優先，不支援才 WebM，依瀏覽器支援，Android Chrome 兩者皆可）。錄製中按該按鍵可提前停止並下載已錄部分；停止相機也會停止錄製並保留影片可下載。未下載就開始下一次量測，上一段影片會捨棄。影片只在本機產生、不上傳，最長錄 5 分鐘自動停止（量測可繼續）。</li>
         <li><b>地面校準（可選）</b>：不是必要步驟。高度由滯空時間換算，地面線只用來判定離地／落地時刻，系統會自動以站立腳掌位置估算，通常已足夠。移動手機、換落地區域、或畫面地面線明顯偏離腳掌時，再站在落地區域按「校準地面（可選）」精修；校準可隨時跳過，8 秒未完成會自動結束並改用自動估算。</li>
       </ul></div>
       <details style="margin-top:10px"><summary>可行性與限制說明</summary>
@@ -1460,6 +1466,7 @@ function isSingle(){return live.mode==="single";}
 function startBtnText(){return isSingle()?"開始單次量測":"開始連續量測";}
 function stopBtnText(){return isSingle()?"停止單次量測":"停止連續量測";}
 function resetMeasure(msg){
+  if(typeof liveRec!=="undefined"&&liveRec.recorder)clearLiveVideo(); /* 切換項目／跳箱：錄製中捨棄（已錄好的保留可下載） */
   cancelCountdown(true);
   live.armed=false;live.phase="idle";live.ev={};live.prev=null;live.baseSamples=null;
   live.hipBuf=[];live.settleUntil=0;
@@ -1469,6 +1476,7 @@ function resetMeasure(msg){
   if(live.running)hudState(msg||"按「"+startBtnText()+"」後就定位倒數（地面自動估算，校準可選）");
 }
 function stopContinuous(msg){
+  finishLiveVideo("stop"); /* 量測結束：停止錄製，影片保留可下載 */
   cancelCountdown(true);
   live.armed=false;live.phase="idle";live.ev={};live.hipBuf=[];live.settleUntil=0;
   var ab=$("armBtn");if(ab)ab.textContent=startBtnText();
@@ -1579,6 +1587,7 @@ function armMeasure(){
   if(live.calSamples)endCalibration("skip",true);
   if(live.groundY==null&&live.lastFootY!=null&&Date.now()-live.lastFootAt<6000)
     setGround(live.lastFootY,true);
+  if(liveRec.recorder)finishLiveVideo("stop");
   live.pendingArm=true;live.counting=false;live.awaitingPerson=false;
   live.stableSamples=[];live.lostSince=0;live.hipBuf=[];
   live.lastPromptAt=Date.now();
@@ -1641,6 +1650,8 @@ function armPerson(){
   else
     hudState(isSingle()?"請開始：站穩後起跳，跳完報數據後結束這一次"
       :"請開始第一跳：站穩後起跳，跳完自動待命可連續跳（連續量測中，之後只報數據）");
+  clearLiveVideo(); /* 未下載的上一段影片捨棄 */
+  startLiveVideoRecording(); /* 語音「請開始」自動錄製量測過程（照 ROM） */
   speak(isSingle()?"請開始。":"請開始第一跳。");
 }
 /* liveLoop 每幀呼叫：就定位／倒數期間收集站穩樣本（不中止倒數）；
@@ -1770,6 +1781,8 @@ function feedSample(t,footY,hipY){
           live.armed=false;live.phase="idle";
           $("armBtn").textContent=startBtnText();
           hudState("本次完成：第 "+r._sessionN+" 次已記錄。按「開始單次量測」再測一次（重新就定位倒數）");
+          if(liveRec.recorder){clearTimeout(liveRec.finishTimer);
+            liveRec.finishTimer=setTimeout(function(){finishLiveVideo("done");},1500);}
         }else{
           hudState("第 "+r._sessionN+" 次已記錄，"+
             (state.item.box?"回到跳箱再來一次":"站穩後可再跳")+
@@ -1792,6 +1805,282 @@ function updateHudStats(){
     "・人體 "+(live.detScore==null?"—":Math.round(live.detScore*100)+"%")+"<br>"+
     "相機 "+(live.camW?live.camW+"×"+live.camH:"—")+
     "・推論幀 "+(live.infW?live.infW+"×"+live.infH:"—");
+}
+/* ===== 檢測過程影片錄製（照 ROM app 做法）=====
+   就定位倒數完、語音「請開始／請開始第一跳」（armPerson）時自動開始錄製
+   實際量測畫面：相機畫面＋骨架＋地面線＋狀態／數據面板合成到 canvas，再用
+   captureStream＋MediaRecorder 錄成影片（MP4 優先，不支援才 WebM，依瀏覽器）；
+   單次量測跳完顯示數據後自動停止，連續量測按「停止連續量測」（或停止相機、
+   切換模式／校準）時停止，下方按鍵變「下載影片」供存檔。錄製中按該按鍵可
+   提前停止並下載已錄部分。影片只在本機產生、不上傳；未下載就開始下一次
+   量測，上一段影片會捨棄。最長錄 5 分鐘自動停止（連續量測次間休息較久，
+   故比 ROM 的 2 分鐘長；量測本身可繼續）。 */
+var liveRec={recorder:null,chunks:[],canvas:null,stream:null,mime:"",blob:null,url:null,
+  ready:false,finishing:false,pending:false,suppress:false,startedAt:0,gen:0,raf:0,
+  lastDraw:0,lastSec:-1,stopReason:"",maxTimer:0,finishTimer:0,stopTimer:0,
+  itemLabel:"",fileLabel:""};
+function liveRecElapsed(){
+  var s=Math.max(0,Math.floor((Date.now()-liveRec.startedAt)/1000));
+  return Math.floor(s/60)+":"+((s%60)<10?"0":"")+(s%60);
+}
+function updateLiveVideoBtn(){
+  var btn=$("liveDownloadBtn");if(!btn)return;
+  btn.classList.toggle("hidden",!(live.running||liveRec.ready||liveRec.recorder||liveRec.finishing));
+  btn.classList.toggle("recording",!!liveRec.recorder&&!liveRec.finishing);
+  btn.classList.toggle("videoready",!!liveRec.ready);
+  if(liveRec.finishing){
+    btn.textContent="產生影片中…";btn.disabled=true;
+    btn.setAttribute("aria-label","影片產生中");
+  }else if(liveRec.recorder){
+    btn.textContent="● 錄製中 "+liveRecElapsed();btn.disabled=false;
+    btn.setAttribute("aria-label","錄製中，按下提前停止並下載已錄影片");
+  }else{
+    btn.textContent="下載影片";btn.disabled=false;
+    btn.setAttribute("aria-label",liveRec.ready?"下載檢測過程影片":"下載影片（語音提示開始後自動錄製）");
+  }
+}
+function clearLiveVideo(){
+  liveRec.gen++;
+  if(liveRec.raf)cancelAnimationFrame(liveRec.raf);
+  clearTimeout(liveRec.maxTimer);clearTimeout(liveRec.finishTimer);clearTimeout(liveRec.stopTimer);
+  if(liveRec.recorder&&liveRec.recorder.state!=="inactive"){
+    try{liveRec.recorder.stop();}catch(e){}
+  }
+  if(liveRec.stream){liveRec.stream.getTracks().forEach(function(t){t.stop();});}
+  if(liveRec.url)URL.revokeObjectURL(liveRec.url);
+  liveRec.recorder=null;liveRec.chunks=[];liveRec.stream=null;liveRec.blob=null;liveRec.url=null;
+  liveRec.ready=false;liveRec.finishing=false;liveRec.pending=false;liveRec.suppress=false;
+  liveRec.raf=0;liveRec.maxTimer=0;liveRec.finishTimer=0;liveRec.stopTimer=0;liveRec.stopReason="";
+  liveRec.itemLabel="";liveRec.fileLabel="";
+  updateLiveVideoBtn();
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function fitLiveFont(ctx,text,maxW,weight,size){
+  ctx.font=weight+" "+Math.round(size)+"px 'Noto Sans TC',sans-serif";
+  var w=ctx.measureText(text).width;
+  if(w>maxW&&w>0)ctx.font=weight+" "+Math.max(8,Math.round(size*maxW/w))+"px 'Noto Sans TC',sans-serif";
+}
+function livePill(ctx,text,x,y,u,align){
+  /* 深底圓角小牌，回傳寬度；align="right" 時 x 為右緣 */
+  var tw=ctx.measureText(text).width,w=tw+20*u,h=30*u;
+  var px=(align==="right")?x-w:x;
+  roundRectPath(ctx,px,y,w,h,9*u);
+  ctx.fillStyle="rgba(45,22,8,.72)";ctx.fill();
+  ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  ctx.fillText(text,px+10*u,y+21*u);
+  return w;
+}
+/* 合成一幀實際量測畫面：相機（cover 裁切）＋骨架 overlay＋狀態／數據面板 */
+function drawLiveComposite(ctx,W,H){
+  var v=$("cam");
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  if(v.videoWidth){
+    var scale=Math.max(W/v.videoWidth,H/v.videoHeight);
+    var dw=v.videoWidth*scale,dh=v.videoHeight*scale,dx=(W-dw)/2,dy=(H-dh)/2;
+    ctx.drawImage(v,dx,dy,dw,dh);
+  }
+  var ov=$("overlay");
+  if(ov.width&&ov.height)ctx.drawImage(ov,0,0,W,H);
+  var u=Math.min(W,H)/400; /* 字級單位，依畫面短邊縮放 */
+  /* 錄製指示：左上角紅點＋時間 */
+  if(liveRec.recorder&&!liveRec.finishing){
+    ctx.font="700 "+Math.round(15*u)+"px 'Noto Sans TC',sans-serif";
+    var label="● "+liveRecElapsed(),tw=ctx.measureText(label).width;
+    roundRectPath(ctx,10*u,10*u,tw+20*u,30*u,9*u);
+    ctx.fillStyle="rgba(0,0,0,.5)";ctx.fill();
+    ctx.fillStyle="#ff5252";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+    ctx.fillText(label,20*u,31*u);
+  }
+  /* 項目標籤：右上角 */
+  if(liveRec.itemLabel){
+    fitLiveFont(ctx,liveRec.itemLabel,W*0.55,"700",15*u);
+    livePill(ctx,liveRec.itemLabel,W-10*u,10*u,u,"right");
+  }
+  /* 狀態列：上方置中（照實際畫面 hudState 內容） */
+  var st=$("hudStateTxt").textContent;
+  if(st){
+    fitLiveFont(ctx,st,W-40*u,"700",15*u);
+    var sw=ctx.measureText(st).width+24*u;
+    roundRectPath(ctx,(W-sw)/2,50*u,sw,32*u,10*u);
+    ctx.fillStyle="rgba(45,22,8,.72)";ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="alphabetic";
+    ctx.fillText(st,W/2,50*u+22*u);
+  }
+  /* 數據面板：左下（項目／次數小牌＋大數字＋明細＋清單，照 hudResult） */
+  var by=H-14*u;
+  if(!$("hudResult").classList.contains("hidden")){
+    var list=$("hudList").textContent,sub=$("hudSub").textContent;
+    if(list){
+      fitLiveFont(ctx,list,W-40*u,"700",14*u);
+      by-=34*u;livePill(ctx,list,12*u,by,u,"left");
+    }
+    if(sub){
+      fitLiveFont(ctx,sub,W-40*u,"700",14*u);
+      by-=36*u;livePill(ctx,sub,12*u,by,u,"left");
+    }
+    var big=$("hudBig").textContent;
+    fitLiveFont(ctx,big,W*0.8,"900",54*u);
+    ctx.save();
+    ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=10*u;ctx.shadowOffsetY=2*u;
+    ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+    ctx.fillText(big,14*u,by-8*u);
+    ctx.restore();
+    by-=54*u+10*u;
+    var lab=$("hudLab").textContent;
+    if(lab){
+      fitLiveFont(ctx,lab,W*0.7,"700",15*u);
+      by-=34*u;livePill(ctx,lab,12*u,by,u,"left");
+    }
+  }
+  /* 品牌小字：右下角 */
+  ctx.fillStyle="rgba(255,255,255,.75)";ctx.textAlign="right";ctx.textBaseline="alphabetic";
+  ctx.font="700 "+Math.round(12*u)+"px 'Noto Sans TC',sans-serif";
+  ctx.fillText("Hank Motion Lab JUMP",W-12*u,H-14*u);
+}
+function pickLiveVideoMimes(){
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return [];
+  var list=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4",
+    "video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"],out=[];
+  for(var i=0;i<list.length;i++){
+    try{if(MediaRecorder.isTypeSupported(list[i]))out.push(list[i]);}catch(e){}
+  }
+  return out;
+}
+function startLiveVideoRecording(){
+  if(liveRec.recorder||liveRec.finishing||liveRec.ready||liveRec.suppress)return;
+  if(!live.running)return;
+  var v=$("cam"),stage=$("stage");
+  if(!v.videoWidth||!stage.clientWidth){liveRec.pending=true;return;}
+  liveRec.pending=false;
+  var mimes=pickLiveVideoMimes();
+  if(!mimes.length||!document.createElement("canvas").captureStream){
+    liveRec.suppress=true;
+    hudState("此瀏覽器不支援錄製影片，請用 Android Chrome（量測可繼續）");
+    updateLiveVideoBtn();return;
+  }
+  /* 錄製尺寸：與實際量測畫面同比例，長邊約 960px，寬高取偶數（MP4 編碼需要） */
+  var sw=stage.clientWidth,sh=stage.clientHeight;
+  var k=Math.min(2,960/Math.max(sw,sh));
+  var W=Math.max(2,Math.round(sw*k/2)*2),H=Math.max(2,Math.round(sh*k/2)*2);
+  if(!liveRec.canvas)liveRec.canvas=document.createElement("canvas");
+  var c=liveRec.canvas;c.width=W;c.height=H;
+  var ctx=c.getContext("2d");
+  liveRec.itemLabel=state.item.name+(state.item.box?"・跳箱 "+state.box+"cm":"")+
+    (isSingle()?"・單次量測":"・連續量測");
+  var gen=++liveRec.gen;
+  drawLiveComposite(ctx,W,H); /* 錄製前先畫一幀，第一格不是黑畫面 */
+  try{
+    liveRec.stream=c.captureStream(30);
+    liveRec.chunks=[];liveRec.blob=null;liveRec.ready=false;
+    liveRec.stopReason="";liveRec.startedAt=Date.now();liveRec.lastSec=-1;liveRec.lastDraw=0;
+    var rec=null,lastErr=null;
+    for(var mi=0;mi<mimes.length&&!rec;mi++){
+      try{
+        var cand=new MediaRecorder(liveRec.stream,{
+          mimeType:mimes[mi],videoBitsPerSecond:(W*H>500000?3500000:2500000)});
+        cand.start(1000); /* 先啟動確認編碼可用，失敗就換下一個格式 */
+        rec=cand;liveRec.mime=mimes[mi];
+      }catch(e){lastErr=e;}
+    }
+    if(!rec)throw lastErr||new Error("MediaRecorder 無法啟動");
+    liveRec.recorder=rec;
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)liveRec.chunks.push(e.data);};
+    rec.onerror=function(){
+      if(gen!==liveRec.gen)return;
+      liveRec.suppress=true;liveRec.finishing=false;liveRec.recorder=null;
+      if(liveRec.raf)cancelAnimationFrame(liveRec.raf);liveRec.raf=0;
+      clearTimeout(liveRec.maxTimer);
+      hudState("錄製發生錯誤，影片未保存（量測可繼續）");
+      updateLiveVideoBtn();
+    };
+    rec.onstop=function(){
+      if(gen!==liveRec.gen)return; /* 已被下一次量測／切換項目捨棄 */
+      if(liveRec.stream){liveRec.stream.getTracks().forEach(function(t){t.stop();});liveRec.stream=null;}
+      liveRec.recorder=null;liveRec.finishing=false;
+      var blob=new Blob(liveRec.chunks,{type:liveRec.mime});
+      liveRec.chunks=[];
+      if(blob.size>0){
+        liveRec.blob=blob;liveRec.ready=true;
+        var stats=sessionStats();
+        liveRec.fileLabel=state.item.name.replace(/[\\\/:*?"<>|]/g,"")+
+          (state.item.box?"_跳箱"+state.box+"cm":"")+
+          (stats?"_最佳"+stats.best.toFixed(1)+"cm_共"+stats.n+"次":"_量測過程");
+        var cur=$("hudStateTxt").textContent;
+        if(liveRec.stopReason==="max")
+          hudState("錄製已達 5 分鐘自動停止，按「下載影片」存檔（量測可繼續）");
+        else if(cur.indexOf("下載影片")<0)
+          hudState((cur?cur+"・":"")+"影片已錄好，按「下載影片」存檔");
+      }else{
+        hudState("影片產生失敗，請重測");
+      }
+      updateLiveVideoBtn();
+    };
+    drawLiveComposite(ctx,W,H); /* 先畫一幀，第一格不是黑畫面 */
+  }catch(err){
+    liveRec.recorder=null;liveRec.suppress=true;
+    hudState("錄製啟動失敗（"+errText(err)+"），量測可繼續");
+    updateLiveVideoBtn();return;
+  }
+  updateLiveVideoBtn();
+  var frame=function(){
+    if(gen!==liveRec.gen||!liveRec.recorder||liveRec.finishing)return;
+    var now=performance.now();
+    if(now-liveRec.lastDraw>=33){ /* 約 30fps 合成，骨架本身約 12fps 更新 */
+      liveRec.lastDraw=now;
+      drawLiveComposite(ctx,W,H);
+      var sec=Math.floor((Date.now()-liveRec.startedAt)/1000);
+      if(sec!==liveRec.lastSec){liveRec.lastSec=sec;updateLiveVideoBtn();}
+    }
+    liveRec.raf=requestAnimationFrame(frame);
+  };
+  liveRec.raf=requestAnimationFrame(frame);
+  liveRec.maxTimer=setTimeout(function(){finishLiveVideo("max");},300000);
+}
+function finishLiveVideo(reason){
+  if(!liveRec.recorder||liveRec.finishing)return;
+  liveRec.finishing=true;liveRec.stopReason=reason||"";
+  if(reason==="manual"||reason==="max")liveRec.suppress=true;
+  liveRec.pending=false;
+  clearTimeout(liveRec.maxTimer);clearTimeout(liveRec.finishTimer);
+  if(liveRec.raf)cancelAnimationFrame(liveRec.raf);liveRec.raf=0;
+  /* 畫最後一幀（數據已顯示），稍等串流收到再停 */
+  var c=liveRec.canvas;
+  if(c)drawLiveComposite(c.getContext("2d"),c.width,c.height);
+  updateLiveVideoBtn();
+  var gen=liveRec.gen;
+  liveRec.stopTimer=setTimeout(function(){
+    if(gen!==liveRec.gen||!liveRec.recorder)return;
+    try{liveRec.recorder.stop();}catch(e){}
+  },180);
+}
+function downloadLiveVideo(){
+  if(!liveRec.ready||!liveRec.blob)return;
+  var ext=liveRec.mime.indexOf("mp4")>=0?"mp4":"webm";
+  var now=new Date(),pad=function(n){return (n<10?"0":"")+n;};
+  var name="跳躍檢測_"+(liveRec.fileLabel||"量測過程")+"_"+
+    now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+
+    pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+"."+ext;
+  if(liveRec.url)URL.revokeObjectURL(liveRec.url);
+  liveRec.url=URL.createObjectURL(liveRec.blob);
+  var a=document.createElement("a");
+  a.href=liveRec.url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  var btn=$("liveDownloadBtn");
+  if(btn){btn.textContent="已下載 ✓";
+    setTimeout(function(){updateLiveVideoBtn();},1600);}
+}
+function onLiveVideoBtn(){
+  if(liveRec.finishing)return;
+  if(liveRec.recorder){finishLiveVideo("manual");return;} /* 提前停止，下載已錄部分 */
+  if(liveRec.ready){downloadLiveVideo();return;}
+  hudState("語音提示「請開始」後自動錄製，量測結束再按「下載影片」存檔");
 }
 function toggleCamera(){live.running?stopCamera():startCamera();}
 function retryLiveModel(){
@@ -1837,6 +2126,7 @@ function startCamera(){
       try{var el=$("liveWrap");if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}catch(e){}
       $("camBtn").disabled=false;$("camBtn").textContent="停止相機";
       $("calBtn").classList.remove("hidden");$("armBtn").classList.remove("hidden");
+      updateLiveVideoBtn();
       hudDetect(sessions?"偵測中…請退後讓全身入鏡":"模型載入中…","");
       hudState(sessions?"站在落地區域，地面自動估算，可直接按「開始」（校準可選）":"模型載入中…先站定位，載入完成自動抓點並估算地面");
       updateHudStats();
@@ -1850,6 +2140,7 @@ function startCamera(){
 }
 function showLiveNotice(msg){var n=$("liveNotice");n.textContent=msg;n.classList.remove("hidden");}
 function stopCamera(){
+  if(liveRec.recorder)finishLiveVideo("stop"); /* 關閉相機停止錄製，影片保留可下載 */
   cancelCountdown(true);
   live.running=false;live.gen++;live.armed=false;live.hipBuf=[];live.settleUntil=0;
   $("armBtn").textContent=startBtnText();
@@ -1865,6 +2156,7 @@ function stopCamera(){
   $("camBtn").textContent="開啟相機即時分析";
   $("calBtn").classList.add("hidden");$("armBtn").classList.add("hidden");
   $("skipCalBtn").classList.add("hidden");$("modelRetryBtn").classList.add("hidden");
+  updateLiveVideoBtn(); /* 影片錄好／產生中時按鍵保留顯示，可下載 */
   hudDetect("尚未開啟相機","");
   hudState("相機已停止");drawPose(null,null);updateHudStats();
 }
@@ -1945,6 +2237,7 @@ function liveLoop(gen){
         hudState("校準中：未偵測到人，全身入鏡、背景單純，或按「跳過校準」直接開始");
       }
       onPositionSample(meta.person,footY,t0/1000);
+      if(liveRec.pending&&live.armed)startLiveVideoRecording();
       step();
     }).catch(function(err){
       if(!live.running||gen!==live.gen)return;
