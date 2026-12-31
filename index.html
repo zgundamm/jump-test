@@ -70,6 +70,16 @@ progress::-moz-progress-bar{background:var(--teal);border-radius:99px}
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .guideframe{position:absolute;inset:6% 8% 12%;border:2px dashed rgba(255,183,3,.9);border-radius:14px;pointer-events:none;z-index:2}
 .guideframe span{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(61,33,16,.75);font-size:.75rem;padding:2px 10px;border-radius:99px;white-space:nowrap}
+#groundLine{position:absolute;left:0;right:0;height:52px;transform:translateY(-50%);z-index:5;touch-action:none;cursor:ns-resize;outline:none}
+#groundLine:before{content:"";position:absolute;left:0;right:0;top:50%;margin-top:-2px;border-top:3px solid #ffb703;box-shadow:0 1px 6px rgba(0,0,0,.65)}
+#groundLine.unconfirmed:before{border-top-style:dashed}
+#groundLine .ghandle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(45,22,8,.88);color:#fff;border:1.5px solid #ffb703;border-radius:99px;padding:7px 13px;font-size:.84rem;font-weight:900;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#groundLine:focus-visible .ghandle{outline:3px solid #fff;outline-offset:2px}
+#groundLine.locked{cursor:default}
+#groundLine.locked .ghandle{border-color:rgba(255,255,255,.65);opacity:.9}
+#groundLine.flash .ghandle{background:#b45309}
+@media(prefers-reduced-motion:no-preference){#groundLine.flash .ghandle{animation:gflash .45s ease-in-out 3}}
+@keyframes gflash{50%{transform:translateY(-50%) scale(1.08)}}
 #liveWrap.live-full{position:fixed;inset:0;z-index:1000;background:#000}
 #liveWrap.live-full #stage{position:absolute;inset:0;border-radius:0}
 #liveWrap.live-full #stage video{width:100%;height:100%;aspect-ratio:auto}
@@ -182,7 +192,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         </div>
       </div>
       <div class="guide" id="itemGuide" style="margin-top:12px"></div>
-      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（繁體中文、台灣口音、1.2 倍速；按開始後語音「就定位，倒數」，偵測到人後提示開始；結果只報數字含小數，例如 42.3 唸「四十二點三」；有 RSI／CMJ-RSI 會接著報第二個數字）</label>
+      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（繁體中文、台灣口音、1.2 倍速；按開始後語音「就定位，倒數」，倒數完偵測到人站穩後語音「請開始」；結果只報數字含小數，例如 42.3 唸「四十二點三」；有 RSI／CMJ-RSI 會接著報第二個數字）</label>
       <p class="muted" id="voiceName" style="margin:2px 0 0">目前語音：偵測中…</p>
     </section>
 
@@ -212,7 +222,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 
     <section class="card">
       <h2><span class="step">3</span>即時相機量測（全螢幕＋聲音回饋）</h2>
-      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。量測模式可選「連續量測」或「單次量測」：連續量測按一次開始即可連續跳，每次落地自動記錄並回到待命、語音只報數據數字；單次量測每次都要按開始，就定位倒數、偵測到人後語音提示「請開始」，跳完報數據就結束這一次。畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。地面會自動以站立腳掌位置估算；「校準地面」只是可選精修（移動手機、或地面線明顯偏掉時再用），可隨時跳過、8 秒自動結束。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度。語音提示「請開始」時自動錄製量測過程影片（相機畫面＋骨架＋數據），量測結束按「下載影片」存檔（MP4 優先、WebM 備援）。</p>
+      <p class="muted">手機側面固定（腳架最佳），高度約膝蓋到腰部，距離 3–4 公尺全身＋跳箱入鏡。<b>地面一律手動標示、不自動偵測</b>：開啟相機後，先上下拖拉畫面上的黃色地面線，對齊站立時的腳踝點（CMJ 站在起跳處對齊；Drop Jump／Depth Jump 先在落地區域對齊預計落地時的腳踝高度，再站上跳箱），拖好或按「確認地面線」後才能開始；起跳、觸地與落地都以這條手動地面線為基準，量測中地面線鎖定不移動，移動手機或換落地區域要重新拖拉確認。量測模式可選「連續量測」或「單次量測」：連續量測按一次開始即可連續跳，每次落地自動記錄並回到待命、語音只報數據數字；單次量測每次都要按開始，就定位倒數、偵測到人站穩後語音「請開始」，跳完報數據就結束這一次。畫面顯示本次／最佳／平均與次數清單，每次也自動存入「紀錄」。CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間（髖部開始下降下蹲到離地），起跳前請先站穩約 1 秒再下蹲。判定用實際時間戳計算滯空，不假設幀數，顯示 fps 不影響結果；左上狀態列顯示「偵測中／追蹤中／未偵測到人」，右上顯示相機 fps、推論 fps、每幀毫秒、信心與解析度。語音「請開始」時自動錄製量測過程影片（相機畫面＋骨架＋數據），量測結束按「下載影片」存檔（MP4 優先、WebM 備援）。</p>
       <label class="fl">量測模式</label>
       <div class="seg" id="modeSeg">
         <button data-mode="continuous">連續量測</button>
@@ -223,12 +233,13 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         <button data-countdown="5">5 秒倒數</button>
         <button data-countdown="10">10 秒倒數</button>
       </div>
-      <p class="muted">按「開始」後語音先說「就定位，倒數」，倒數 5 秒或 10 秒讓檢測者站好；倒數完偵測到人站穩，連續量測語音說「請開始第一跳」、單次量測說「請開始」。連續量測之後每一跳不再倒數、不再提示開始，跳完直接報數據數字；單次量測每次都重新按開始、就定位倒數。模式與倒數秒數選擇會記住。</p>
+      <p class="muted">先拖拉確認地面線，再按「開始」：語音先說「就定位，倒數」，倒數 5 秒或 10 秒讓檢測者站好（CMJ 站在起跳處；Drop Jump／Depth Jump 直接站上跳箱，不用先在地面抓骨架）。倒數完偵測到人站穩，語音「請開始」才開始量測。連續量測之後每一跳不再倒數、不再提示開始，跳完直接報數據數字；單次量測每次都重新按開始、就定位倒數。模式、倒數秒數與地面線位置會記住，但每次開啟相機都要重新確認地面線。</p>
       <div id="liveWrap">
         <div id="stage">
           <video id="cam" playsinline muted></video>
           <canvas id="overlay"></canvas>
           <div class="guideframe"><span>全身＋跳箱入鏡</span></div>
+          <div id="groundLine" class="hidden unconfirmed" role="slider" tabindex="0" aria-label="手動地面線，上下拖拉對齊站立腳踝點" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88"><span class="ghandle" id="groundHandle">↕ 地面線：拖拉對齊腳踝</span></div>
           <div class="hud" id="hudTop"><span id="hudDetect">尚未開啟相機</span><div id="hudStats">相機 — fps<br>推論 — fps</div></div>
           <div class="hud" id="hudState"><span id="hudStateTxt">尚未開啟相機</span></div>
           <div class="hud hidden" id="hudCountdown"><div id="hudCountdownNum">5</div><div id="hudCountdownLab">就定位</div></div>
@@ -241,8 +252,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         </div>
         <div class="row" id="liveBtns">
           <button class="btn" id="camBtn" onclick="toggleCamera()">開啟相機即時分析</button>
-          <button class="btn alt hidden" id="calBtn" onclick="calibrateGround()">校準地面（可選）</button>
-          <button class="btn alt hidden" id="skipCalBtn" onclick="skipCalibration()">跳過校準</button>
+          <button class="btn alt hidden" id="groundBtn" onclick="confirmGround()">確認地面線</button>
           <button class="btn lime hidden" id="armBtn" onclick="armMeasure()">開始連續量測</button>
           <button class="btn alt hidden" id="liveDownloadBtn" aria-label="下載影片（語音提示開始後自動錄製）" onclick="onLiveVideoBtn()">下載影片</button>
           <button class="btn hidden" id="modelRetryBtn" onclick="retryLiveModel()">模型載入失敗，重試載入</button>
@@ -317,8 +327,8 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
         <li><b>背景與光線</b>：背景單純、光線充足、避免逆光；穿合身衣物與對比色鞋子，腳踝點位更準。</li>
         <li><b>跳箱高度實測</b>：以捲尺確認 15／30／45／60cm 實際高度；Drop Jump 從箱上「走下」不要跳下，落地快速反跳。</li>
         <li><b>重複量測</b>：用連續量測連跳多次，畫面即時顯示本次／最佳／平均與清單；每項建議做 3 次取最佳或中位數，次間休息 30–60 秒，避免疲勞影響。CMJ 起跳前先站穩約 1 秒，CMJ-RSI 的下蹲開始判定才準。</li>
-        <li><b>檢測過程影片</b>：就定位倒數完、語音提示「請開始／請開始第一跳」時，系統自動開始錄製實際量測畫面（相機畫面＋骨架＋地面線＋數據面板）；單次量測跳完顯示數據後自動停止，連續量測按「停止連續量測」時停止。下方按鍵錄製中會顯示「● 錄製中」時間，錄好後按「下載影片」存檔（MP4 優先，不支援才 WebM，依瀏覽器支援，Android Chrome 兩者皆可）。錄製中按該按鍵可提前停止並下載已錄部分；停止相機也會停止錄製並保留影片可下載。未下載就開始下一次量測，上一段影片會捨棄。影片只在本機產生、不上傳，最長錄 5 分鐘自動停止（量測可繼續）。</li>
-        <li><b>地面校準（可選）</b>：不是必要步驟。高度由滯空時間換算，地面線只用來判定離地／落地時刻，系統會自動以站立腳掌位置估算，通常已足夠。移動手機、換落地區域、或畫面地面線明顯偏離腳掌時，再站在落地區域按「校準地面（可選）」精修；校準可隨時跳過，8 秒未完成會自動結束並改用自動估算。</li>
+        <li><b>檢測過程影片</b>：就定位倒數完、偵測到人站穩並語音「請開始」時，系統自動開始錄製實際量測畫面（相機畫面＋骨架＋地面線＋數據面板）；單次量測跳完顯示數據後自動停止，連續量測按「停止連續量測」時停止。下方按鍵錄製中會顯示「● 錄製中」時間，錄好後按「下載影片」存檔（MP4 優先，不支援才 WebM，依瀏覽器支援，Android Chrome 兩者皆可）。錄製中按該按鍵可提前停止並下載已錄部分；停止相機也會停止錄製並保留影片可下載。未下載就開始下一次量測，上一段影片會捨棄。影片只在本機產生、不上傳，最長錄 5 分鐘自動停止（量測可繼續）。</li>
+        <li><b>手動地面線（必做）</b>：即時相機不自動偵測地面，避免自動估算誤差。開啟相機後上下拖拉黃色地面線，對齊站立時的腳踝點（不是鞋底；判定看的是腳踝點，線對齊腳踝點起跳／落地時刻才準），拖好或按「確認地面線」後才能按開始。CMJ 站在起跳處對齊；Drop Jump／Depth Jump 先在落地區域對齊預計落地時的腳踝高度，再站上跳箱，倒數完在跳箱上偵測到人站穩才語音「請開始」，不用先在地面抓骨架。量測中地面線鎖定；移動手機、換落地區域或換檢測者站位時，先停止量測再重新拖拉確認。</li>
       </ul></div>
       <details style="margin-top:10px"><summary>可行性與限制說明</summary>
         <p>本工具以開源 RTMPose（OpenMMLab，Apache-2.0）＋ ONNX Runtime Web 在手機本機推論，完全免費、影像不上傳。高度由腳踝離地／落地時間差（滯空時間）換算，DJ／Depth Jump 另算觸地時間與 RSI＝高度(m)÷觸地時間(s)；CMJ 另算 CMJ-RSI（modified RSI）＝高度(m)÷起跳時間，起跳時間為髖部開始下降（下蹲開始）到離地，起跳前未站穩或下蹲深度太淺時不判定、顯示空白。</p>
@@ -375,7 +385,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
     <p class="muted">報告以每項目最佳一筆紀錄組成；尚無紀錄的項目顯示未檢測。</p>
   </div>
 
-  <p class="foot">Hank Motion Lab・JUMP・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・參考分級僅供對照<br>
+  <p class="foot">Hank Motion Lab・JUMP・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・參考分級僅供對照・JUMP 2026.12.31 手動地面線版<br>
     <span class="qr-row">
       <span class="line-qr-wrap">
         <span class="line-qr line-qr-svg" data-line-qr role="img" aria-label="LINE 官方 @oos1684u QR Code"></span>
@@ -434,9 +444,9 @@ var ITEMS=[
  {id:"cmj_noarm",name:"CMJ 不擺手",short:"CMJ不擺手",box:false,
   guide:"<b>CMJ 不擺手</b>：雙手叉腰（全程不離開），先站穩約 1 秒再快速下蹲全力起跳。量測高度、起跳時間與 CMJ-RSI，排除手臂貢獻，反映下肢爆發力。"},
  {id:"dj",name:"Drop Jump",short:"DJ",box:true,
-  guide:"<b>Drop Jump（DJ）</b>：從跳箱走下（不要跳下），落地後以最短觸地時間快速反跳。量測觸地時間、反跳高度與 RSI。"},
+  guide:"<b>Drop Jump（DJ）</b>：先手動拖拉地面線對齊落地區域的腳踝高度，再直接站上跳箱就定位（不用先在地面抓骨架）；倒數完偵測到人站穩語音「請開始」，從跳箱走下（不要跳下），落地後以最短觸地時間快速反跳。量測觸地時間、反跳高度與 RSI。"},
  {id:"depth",name:"Depth Jump",short:"Depth Jump",box:true,
-  guide:"<b>Depth Jump</b>：從跳箱走下，落地後全力跳到最高（觸地可稍長）。量測最大反跳高度、觸地時間與 RSI。"}
+  guide:"<b>Depth Jump</b>：先手動拖拉地面線對齊落地區域的腳踝高度，再直接站上跳箱就定位（不用先在地面抓骨架）；倒數完偵測到人站穩語音「請開始」，從跳箱走下，落地後全力跳到最高（觸地可稍長）。量測最大反跳高度、觸地時間與 RSI。"}
 ];
 var GRADES={
  athlete:{label:"運動員",
@@ -1372,7 +1382,7 @@ function poseTracked(src,W,H){
   });
 }
 var BONES=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
-function drawPose(pts,groundY,groundAuto,boxNorm,person){
+function drawPose(pts,groundY,boxNorm,person){
   var cv=$("overlay"),stage=$("stage"),vid=$("cam");
   var w=stage.clientWidth,h=stage.clientHeight;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
@@ -1384,8 +1394,9 @@ function drawPose(pts,groundY,groundAuto,boxNorm,person){
   if(groundY!=null){
     ctx.strokeStyle="rgba(255,183,3,.95)";ctx.lineWidth=2;ctx.setLineDash([8,6]);
     ctx.beginPath();ctx.moveTo(0,oy+groundY*dh);ctx.lineTo(w,oy+groundY*dh);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle="#ffb703";ctx.font="700 13px sans-serif";ctx.fillText(groundAuto?"地面（自動估算）":"地面（已校準）",10,oy+groundY*dh-8);
+    ctx.fillStyle="#ffb703";ctx.font="700 13px sans-serif";ctx.fillText("地面線（手動）",10,oy+groundY*dh-8);
   }
+  syncGroundLine();
   if(boxNorm){
     /* 虛線框＝目前人體追蹤範圍；未確認偵測到人時改淡琥珀色，
        框保持不消失，但不把備援假點位裝成已偵測到人 */
@@ -1418,17 +1429,16 @@ function drawPose(pts,groundY,groundAuto,boxNorm,person){
   ctx.globalAlpha=1;
 }
 /* ===== 即時量測狀態機 =====
-   footY = 較低腳踝 y（0上1下）。groundY 為地面線，只用來判定
-   離地／落地時刻（高度本身由滯空時間換算），所以校準是可選精修：
-   未校準時自動以站立腳掌位置估算，不校準也能開始量測。
-   離地：footY < groundY-0.035；落地：footY >= groundY-0.015（遲滯）。
-   事件時間以相鄰兩幀時間戳線性插值，不假設幀率。
-   校準不可卡死：可按「跳過校準」、可直接按「開始量測」，
-   8 秒未集滿樣本自動結束並改用自動估算。 */
-var CAL_NEED=8,CAL_TIMEOUT_MS=8000;
-var live={stream:null,running:false,gen:0,groundY:null,groundAuto:false,
-  calSamples:null,calTimer:null,autoSamples:[],baseSamples:null,
-  lastFootY:null,lastFootAt:0,groundAnnounced:false,armed:false,
+   footY = 較低腳踝 y（0上1下）。groundY 為使用者手動拖拉標示的地面線，
+   是起跳／觸地／落地的唯一基準，不做任何自動地面偵測或估算，避免自動
+   估算誤差；CMJ、Drop Jump、Depth Jump 都一樣手動標示。線要對齊站立時
+   的腳踝點（判定看腳踝點，不是鞋底）。未拖拉確認前不能開始量測，量測
+   中鎖定不移動。離地：footY < groundY-0.035；落地：footY >= groundY-0.015
+   （遲滯）。事件時間以相鄰兩幀時間戳線性插值，不假設幀率。
+   DJ／Depth Jump 直接從跳箱上開始：先標好落地區域地面線，再站上跳箱，
+   倒數完偵測到人站穩才語音「請開始」，不用先在地面抓骨架。 */
+var live={stream:null,running:false,gen:0,groundY:0.88,groundConfirmed:false,
+  groundDragging:false,lastFootY:null,lastFootAt:0,armed:false,
   phase:"idle",prev:null,ev:{},hipBuf:[],settleUntil:0,
   camFps:0,infFps:0,infMs:0,trackFps:null,lastHud:0,
   conf:null,detScore:null,camW:0,camH:0,infW:0,infH:0,errCount:0,canvas:null,
@@ -1452,79 +1462,139 @@ function announcePersonState(person){
   if(now-live.personCandidateAt<(person?400:900))return;
   live.announcedPerson=person;live.personCandidate=null;
   if(live.armed||live.pendingArm)return;
-  speak(person?"已偵測到人":"未偵測到人，請全身入鏡");
+  /* 偵測到人的語音統一是量測流程的「請開始」（倒數完站穩才播）；
+     還沒按開始時只更新狀態列，不先播，避免還沒量測就叫人開始。 */
+  if(!person)speak("未偵測到人，請全身入鏡");
 }
 function medianOf(a){
   var s=a.slice().sort(function(x,y){return x-y;});
   return s[Math.floor(s.length/2)];
 }
-function setGround(y,auto){
-  if(!(y>0.2&&y<0.99))return false;
-  live.groundY=y;live.groundAuto=!!auto;return true;
+var GROUND_KEY="jump_ground_y";
+function clampGround(y){return Math.max(0.3,Math.min(0.98,y));}
+function loadGroundY(){
+  var y=0.88;
+  try{var v=parseFloat(localStorage.getItem(GROUND_KEY));
+    if(isFinite(v))y=clampGround(v);}catch(e){}
+  live.groundY=y;live.groundConfirmed=false;
 }
+function setGround(y,confirmed){
+  live.groundY=clampGround(y);
+  if(confirmed)live.groundConfirmed=true;
+  try{localStorage.setItem(GROUND_KEY,String(live.groundY));}catch(e){}
+  syncGroundLine();updateGroundBtn();
+}
+function updateGroundBtn(){
+  var b=$("groundBtn");if(!b)return;
+  b.textContent=live.groundConfirmed?"地面線已確認 ✓":"確認地面線";
+}
+function groundHint(){
+  return state.item.box
+    ?"拖拉黃色地面線對齊落地區域的腳踝高度，確認後站上跳箱再按「"+startBtnText()+"」"
+    :"站在起跳處，拖拉黃色地面線對齊腳踝點，確認後按「"+startBtnText()+"」";
+}
+function confirmGround(){
+  if(live.armed||live.counting){
+    hudState("量測中地面線已鎖定；要調整先停止量測，再拖拉地面線");return;
+  }
+  setGround(live.groundY,true);
+  hudState("地面線已確認（手動基準）："+(state.item.box
+    ?"請站上跳箱，按「"+startBtnText()+"」就定位倒數，偵測到人站穩會語音「請開始」"
+    :"按「"+startBtnText()+"」就定位倒數，偵測到人站穩會語音「請開始」"));
+  speak("地面線已確認");
+}
+/* DOM 地面線與 canvas 地面線同座標：video object-fit:cover 映射，
+   groundY 為影片正規化座標，拖拉時反算回正規化座標。 */
+function syncGroundLine(){
+  var el=$("groundLine");if(!el)return;
+  el.classList.toggle("hidden",!live.running);
+  if(!live.running)return;
+  var stage=$("stage"),vid=$("cam");
+  var w=stage.clientWidth,h=stage.clientHeight;
+  var vw=vid.videoWidth||3,vh=vid.videoHeight||4;
+  var scale=Math.max(w/vw,h/vh),dh=vh*scale,oy=(h-dh)/2;
+  el.style.top=(oy+live.groundY*dh)+"px";
+  var locked=live.armed||live.counting;
+  el.classList.toggle("unconfirmed",!live.groundConfirmed);
+  el.classList.toggle("locked",locked);
+  el.setAttribute("aria-valuenow",String(Math.round(live.groundY*100)));
+  var hd=$("groundHandle");
+  if(hd)hd.textContent=locked?"地面線（手動・已鎖定）"
+    :live.groundConfirmed?"↕ 地面線（手動）":"↕ 地面線：拖拉對齊腳踝";
+}
+function groundFromClientY(clientY){
+  var stage=$("stage"),vid=$("cam"),r=stage.getBoundingClientRect();
+  var w=stage.clientWidth,h=stage.clientHeight;
+  var vw=vid.videoWidth||3,vh=vid.videoHeight||4;
+  var scale=Math.max(w/vw,h/vh),dh=vh*scale,oy=(h-dh)/2;
+  return clampGround((clientY-r.top-oy)/dh);
+}
+(function(){
+  var el=$("groundLine");if(!el)return;
+  el.addEventListener("pointerdown",function(e){
+    if(!live.running)return;
+    e.preventDefault();
+    if(live.armed||live.counting){
+      hudState("量測中地面線已鎖定；要調整先停止量測，再拖拉地面線");return;
+    }
+    live.groundDragging=true;
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    setGround(groundFromClientY(e.clientY),true);
+    hudState("地面線拖拉中：對齊站立腳踝點後放開");
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!live.groundDragging)return;
+    e.preventDefault();
+    setGround(groundFromClientY(e.clientY),true);
+  });
+  function endDrag(){
+    if(!live.groundDragging)return;
+    live.groundDragging=false;
+    if(live.awaitingPerson)
+      hudState("地面線已調整：站穩並偵測到人後語音「請開始」");
+    else
+      hudState("地面線已確認（手動基準）："+(state.item.box
+        ?"請站上跳箱，按「"+startBtnText()+"」就定位倒數"
+        :"按「"+startBtnText()+"」就定位倒數，偵測到人站穩會語音「請開始」"));
+  }
+  el.addEventListener("pointerup",endDrag);
+  el.addEventListener("pointercancel",endDrag);
+  el.addEventListener("keydown",function(e){
+    if(!live.running||live.armed||live.counting)return;
+    if(e.key==="ArrowUp"){e.preventDefault();setGround(live.groundY-0.002,true);}
+    else if(e.key==="ArrowDown"){e.preventDefault();setGround(live.groundY+0.002,true);}
+  });
+})();
 function isSingle(){return live.mode==="single";}
 function startBtnText(){return isSingle()?"開始單次量測":"開始連續量測";}
 function stopBtnText(){return isSingle()?"停止單次量測":"停止連續量測";}
 function resetMeasure(msg){
   if(typeof liveRec!=="undefined"&&liveRec.recorder)clearLiveVideo(); /* 切換項目／跳箱：錄製中捨棄（已錄好的保留可下載） */
   cancelCountdown(true);
-  live.armed=false;live.phase="idle";live.ev={};live.prev=null;live.baseSamples=null;
+  live.armed=false;live.phase="idle";live.ev={};live.prev=null;
   live.hipBuf=[];live.settleUntil=0;
   state.session=[];renderSession();$("hudList").textContent="";
   var ab=$("armBtn");if(ab)ab.textContent=startBtnText();
-  endCalibration("cancel",true);
-  if(live.running)hudState(msg||"按「"+startBtnText()+"」後就定位倒數（地面自動估算，校準可選）");
+  syncGroundLine();updateGroundBtn();
+  if(live.running)hudState((msg?msg+"。":"")+
+    (live.groundConfirmed?"地面線已確認（手動），按「"+startBtnText()+"」就定位倒數"
+      :"請先手動標示地面線："+groundHint()));
 }
 function stopContinuous(msg){
   finishLiveVideo("stop"); /* 量測結束：停止錄製，影片保留可下載 */
   cancelCountdown(true);
   live.armed=false;live.phase="idle";live.ev={};live.hipBuf=[];live.settleUntil=0;
   var ab=$("armBtn");if(ab)ab.textContent=startBtnText();
+  syncGroundLine();
   if(msg&&live.running)hudState(msg);
 }
-/* 結束校準的唯一出口：完成／跳過／逾時／取消都走這裡，
-   保證計時器清除、跳過按鈕收起，且永遠不擋住開始量測。 */
-function endCalibration(reason,silent){
-  if(live.calTimer){clearTimeout(live.calTimer);live.calTimer=null;}
-  var samples=live.calSamples;live.calSamples=null;
-  var skipBtn=$("skipCalBtn");if(skipBtn)skipBtn.classList.add("hidden");
-  if(reason==="cancel"||!samples)return;
-  if(samples.length>=3){
-    setGround(medianOf(samples),false);live.groundAnnounced=true;
-    if(!silent){
-      hudState(reason==="done"?"地面校準完成，按「開始」後可連續跳"
-        :"已結束校準（用目前樣本），按「開始」後可連續跳");
-      if(reason==="done")speak("校準完成");
-    }
-    return;
-  }
-  /* 樣本不足：退回自動估算，絕不卡住 */
-  if(live.groundY==null&&live.lastFootY!=null&&Date.now()-live.lastFootAt<6000)
-    setGround(live.lastFootY,true);
-  if(silent)return;
-  if(reason==="timeout")
-    hudState(live.groundY!=null?"校準逾時：已改用自動估算地面，可直接按「開始」"
-      :"校準逾時：尚未抓到腳踝，可直接按「開始」，站定位後自動估地面");
-  else
-    hudState(live.groundY!=null?"已跳過校準，地面自動估算，可直接按「開始」"
-      :"已跳過校準，可直接按「開始」，站定位後自動估地面");
-}
-function calibrateGround(){
-  cancelCountdown(true);
-  if(live.armed)stopContinuous(null);
-  endCalibration("cancel",true);
-  live.calSamples=[];
-  $("skipCalBtn").classList.remove("hidden");
-  hudState("校準中 0/"+CAL_NEED+"：站在落地區域靜止站立…（可按「跳過校準」或直接開始）");
-  live.calTimer=setTimeout(function(){endCalibration("timeout");},CAL_TIMEOUT_MS);
-}
-function skipCalibration(){endCalibration("skip");}
 /* ===== 就定位倒數＋偵測到人提示（繁體中文語音，1.2 倍速）=====
-   流程：按「開始」→ 語音「就定位，倒數」→ 倒數 5／10 秒（可切換、
-   記住選擇）→ 倒數完等待偵測到人站穩 → 連續量測語音「請開始第一跳」、
-   單次量測語音「請開始」→ 開始量測。連續量測之後每一跳不再倒數、
-   不再提示開始，跳完只報數據數字；單次量測跳完就結束這一次，
-   下一次重新按開始、就定位倒數。 */
+   流程：手動拖拉確認地面線 → 按「開始」→ 語音「就定位，倒數」→
+   倒數 5／10 秒（可切換、記住選擇）→ 倒數完等待偵測到人站穩
+   （DJ／Depth Jump 人要站在跳箱上；CMJ 腳踝要對齊手動地面線）→
+   語音「請開始」→ 開始量測。連續量測之後每一跳不再倒數、不再提示
+   開始，跳完只報數據數字；單次量測跳完就結束這一次，下一次重新按
+   開始、就定位倒數。 */
 var COUNTDOWN_KEY="jump_countdown_sec",MODE_KEY="jump_measure_mode";
 function initCountdownSeg(){
   var sec=5;
@@ -1561,14 +1631,15 @@ $("modeSeg").addEventListener("click",function(e){
     x.classList.toggle("on",x===b);});
   var ab=$("armBtn");if(ab)ab.textContent=startBtnText();
   if(live.running)
-    hudState("已切換為"+(isSingle()?"單次量測：每次按開始，就定位倒數後提示「請開始」，跳完結束這一次"
-      :"連續量測：按開始就定位倒數，提示「請開始第一跳」後可連續跳，之後只報數據"));
+    hudState("已切換為"+(isSingle()?"單次量測：每次按開始，就定位倒數、偵測到人站穩語音「請開始」，跳完結束這一次"
+      :"連續量測：按開始就定位倒數、偵測到人站穩語音「請開始」後可連續跳，之後只報數據"));
 });
 function cancelCountdown(silent){
   (live.countdownTimers||[]).forEach(function(t){clearTimeout(t);});
   live.countdownTimers=[];live.pendingArm=false;live.counting=false;
   live.awaitingPerson=false;live.stableSamples=[];live.lostSince=0;
   var hc=$("hudCountdown");if(hc)hc.classList.add("hidden");
+  syncGroundLine();
   var ab=$("armBtn");if(ab&&!live.armed)ab.textContent=startBtnText();
   if(!silent&&"speechSynthesis" in window){try{speechSynthesis.cancel();}catch(e){}}
 }
@@ -1584,16 +1655,23 @@ function armMeasure(){
     hudState("已取消。按「"+startBtnText()+"」重新就定位倒數");
     return;
   }
-  if(live.calSamples)endCalibration("skip",true);
-  if(live.groundY==null&&live.lastFootY!=null&&Date.now()-live.lastFootAt<6000)
-    setGround(live.lastFootY,true);
+  if(!live.groundConfirmed){
+    /* 地面一律手動標示：未拖拉確認前不開始，不用自動估算代替 */
+    var gl=$("groundLine");
+    if(gl){gl.classList.remove("flash");void gl.offsetWidth;gl.classList.add("flash");}
+    hudState("請先手動標示地面線："+groundHint());
+    speak("請先標示地面線");
+    return;
+  }
   if(liveRec.recorder)finishLiveVideo("stop");
   live.pendingArm=true;live.counting=false;live.awaitingPerson=false;
   live.stableSamples=[];live.lostSince=0;live.hipBuf=[];
   live.lastPromptAt=Date.now();
   $("armBtn").textContent="取消倒數";
-  hudState("就定位倒數：請檢測者站到定位（全身＋腳踝入鏡），倒數完偵測到人站穩就提示開始"+
-    (state.item.box?"（跳箱項目：先在地面就定位，提示開始後再上跳箱）":""));
+  syncGroundLine();
+  hudState(state.item.box
+    ?"就定位倒數：請檢測者直接站上跳箱（全身＋腳踝入鏡），倒數完偵測到人站穩就語音「請開始」"
+    :"就定位倒數：請檢測者站到定位（全身＋腳踝入鏡、腳踝對齊地面線），倒數完偵測到人站穩就語音「請開始」");
   startCountdown();
 }
 function startCountdown(){
@@ -1602,7 +1680,9 @@ function startCountdown(){
   hc.classList.remove("hidden");
   $("hudCountdownNum").textContent=sec;
   $("hudCountdownLab").textContent="就定位";
-  hudState("就定位，倒數 "+sec+" 秒：請站到定位、全身入鏡，倒數完偵測到人後提示開始");
+  hudState("就定位，倒數 "+sec+" 秒："+(state.item.box
+    ?"請站上跳箱、全身入鏡，倒數完偵測到人站穩語音「請開始」"
+    :"請站到定位、全身入鏡，倒數完偵測到人站穩語音「請開始」"));
   speak("就定位，倒數");
   for(var n=sec;n>=1;n--){
     (function(num){
@@ -1620,39 +1700,59 @@ function startCountdown(){
 }
 function stableReady(){
   var ss=live.stableSamples;
-  if(!ss.length||live.groundY==null)return false;
+  if(!ss.length||!live.groundConfirmed)return false;
   var span=ss[ss.length-1].t-ss[0].t,lo=1,hi=0;
   ss.forEach(function(x){lo=Math.min(lo,x.footY);hi=Math.max(hi,x.footY);});
   return span>=0.6&&hi-lo<=0.025&&
     performance.now()/1000-ss[ss.length-1].t<0.6;
+}
+function stableFootMedian(){
+  return medianOf(live.stableSamples.map(function(x){return x.footY;}));
+}
+/* 倒數完的位置檢查：DJ／Depth Jump 人必須站在跳箱上（腳踝明顯高於
+   手動地面線）才開始，不用先在地面抓骨架；CMJ 腳踝要大致對齊手動
+   地面線，差太多代表線沒對準，先調整線再開始，避免起跳／落地誤判。 */
+function positionReady(){
+  if(!stableReady())return{ok:false,reason:"stable"};
+  var med=stableFootMedian();
+  if(state.item.box)
+    return med<live.groundY-0.035?{ok:true}:{ok:false,reason:"box"};
+  if(Math.abs(med-live.groundY)<=0.028)return{ok:true};
+  return{ok:false,reason:med<live.groundY?"lineLow":"lineHigh"};
+}
+function positionHint(reason){
+  if(reason==="box")return "已偵測到人，請站上跳箱站穩，偵測穩定後語音「請開始」";
+  if(reason==="lineLow")return "已偵測到人，但地面線太低：把地面線往上拖到對齊腳踝點，站穩就語音「請開始」";
+  if(reason==="lineHigh")return "已偵測到人，但地面線太高：把地面線往下拖到對齊腳踝點，站穩就語音「請開始」";
+  return "已偵測到人，請站穩不要晃動，站穩就語音「請開始」";
 }
 function countdownDone(){
   live.counting=false;live.countdownTimers=[];
   $("hudCountdown").classList.add("hidden");
   live.awaitingPerson=true;live.lastPromptAt=Date.now();
   $("armBtn").textContent="取消開始";
-  if(stableReady()){armPerson();return;}
-  hudState("倒數完成：等待偵測到人，請站到定位、全身入鏡並站穩");
+  var pr=positionReady();
+  if(pr.ok){armPerson();return;}
+  hudState("倒數完成："+(live.stableSamples.length?positionHint(pr.reason)
+    :"等待偵測到人，請"+(state.item.box?"站上跳箱":"站到定位")+"、全身入鏡並站穩"));
 }
 function armPerson(){
-  var onBox=state.item.box&&live.groundY!=null&&live.lastFootY!=null&&
-    live.lastFootY<live.groundY-0.05;
   cancelCountdown(true);
   live.armed=true;live.ev={};live.settleUntil=0;
   /* hipBuf 保留就定位／倒數期間的髖部緩衝，CMJ-RSI 的站立平台才抓得到；
-     prev 也保留最後一幀，站上跳箱時 waitDrop 能直接判定落下。 */
-  live.baseSamples=(live.groundY==null)?[]:null;
+     prev 也保留最後一幀，站在跳箱上時 waitDrop 能直接判定落下。
+     地面線為手動基準，量測中鎖定（syncGroundLine 顯示已鎖定）。 */
   live.phase=state.item.box?"waitDrop":"waitTakeoff";
   $("armBtn").textContent=stopBtnText();
+  syncGroundLine();
   if(state.item.box)
-    hudState(onBox?"請開始：從跳箱走下反跳"+(isSingle()?"，跳完結束這一次":"，跳完回到跳箱再來一次（連續量測中，之後只報數據）")
-      :"請開始：請上跳箱，走下後快速反跳"+(isSingle()?"，跳完結束這一次":"，跳完回到跳箱再來一次（連續量測中，之後只報數據）"));
+    hudState("請開始：從跳箱走下反跳"+(isSingle()?"，跳完結束這一次":"，跳完回到跳箱再來一次（連續量測中，之後只報數據）"));
   else
     hudState(isSingle()?"請開始：站穩後起跳，跳完報數據後結束這一次"
-      :"請開始第一跳：站穩後起跳，跳完自動待命可連續跳（連續量測中，之後只報數據）");
+      :"請開始：站穩後起跳，跳完自動待命可連續跳（連續量測中，之後只報數據）");
   clearLiveVideo(); /* 未下載的上一段影片捨棄 */
   startLiveVideoRecording(); /* 語音「請開始」自動錄製量測過程（照 ROM） */
-  speak(isSingle()?"請開始。":"請開始第一跳。");
+  speak("請開始。");
 }
 /* liveLoop 每幀呼叫：就定位／倒數期間收集站穩樣本（不中止倒數）；
    倒數完偵測到人站穩才提示開始並開啟量測。 */
@@ -1663,44 +1763,20 @@ function onPositionSample(person,footY,t){
     live.stableSamples.push({t:t,footY:footY});
     while(live.stableSamples.length&&live.stableSamples[0].t<t-1.2)
       live.stableSamples.shift();
-    var ss=live.stableSamples,span=ss.length?ss[ss.length-1].t-ss[0].t:0;
-    var lo=1,hi=0;
-    ss.forEach(function(x){lo=Math.min(lo,x.footY);hi=Math.max(hi,x.footY);});
-    if(live.groundY==null&&span>=0.6&&hi-lo<=0.025){
-      setGround(medianOf(ss.map(function(x){return x.footY;})),true);
-      live.groundAnnounced=true;
-    }
   }else live.stableSamples=[];
   if(live.counting)return;
   if(!live.awaitingPerson)return;
   if(!person||footY==null){
     hudState(person?"倒數完成：腳踝未入鏡，請退後讓全身＋腳踝入鏡並站穩"
-      :"倒數完成：未偵測到人，請就定位、全身入鏡並站穩");
+      :"倒數完成：未偵測到人，請"+(state.item.box?"站上跳箱":"就定位")+"、全身入鏡並站穩");
     if(now-live.lastPromptAt>12000){
       live.lastPromptAt=now;speak("請就定位，全身入鏡。");
     }
     return;
   }
-  if(stableReady()){armPerson();return;}
-  hudState("已偵測到人，請站穩不要晃動，站穩就提示開始");
-}
-/* 自動估地面：未量測時以近期腳掌位置的偏低百分位估算站立地面。
-   已手動校準就不覆寫；站上跳箱（腳掌明顯高於現有地面線）也不覆寫，
-   避免把箱面誤認成地面。 */
-function autoGround(footY){
-  live.autoSamples.push(footY);
-  if(live.autoSamples.length>45)live.autoSamples.shift();
-  if(live.autoSamples.length<5)return;
-  if(live.groundY!=null&&!live.groundAuto)return;
-  var s=live.autoSamples.slice().sort(function(x,y){return x-y;});
-  var cand=s[Math.min(s.length-1,Math.floor(s.length*0.85))];
-  if(live.groundY!=null&&cand<live.groundY-0.03)return; /* 疑似站在跳箱上 */
-  var first=(live.groundY==null);
-  var y=first?cand:(live.groundY*0.7+cand*0.3);
-  if(setGround(y,true)&&first&&!live.groundAnnounced){
-    live.groundAnnounced=true;
-    hudState("地面已自動估算，可直接按「開始」（校準可選）");
-  }
+  var pr=positionReady();
+  if(pr.ok){armPerson();return;}
+  hudState(positionHint(pr.reason));
 }
 function crossTime(prev,cur,th){
   var dy=cur.footY-prev.footY;
@@ -1711,16 +1787,9 @@ function crossTime(prev,cur,th){
 function feedSample(t,footY,hipY){
   /* t 秒（performance.now/1000），footY 正規化 */
   live.lastFootY=footY;live.lastFootAt=Date.now();
-  if(live.calSamples){
-    live.calSamples.push(footY);
-    if(live.calSamples.length>=CAL_NEED)endCalibration("done");
-    else hudState("校準中 "+live.calSamples.length+"/"+CAL_NEED+
-      "：靜止站立…（可按「跳過校準」或直接開始）");
-    return;
-  }
   if(!live.armed){
-    autoGround(footY);
-    /* 定位／倒數期間先緩衝髖部，倒數完起跳時 CMJ-RSI 才有站立平台 */
+    /* 定位／倒數期間先緩衝髖部，倒數完起跳時 CMJ-RSI 才有站立平台。
+       地面線只用手動標示值，這裡不做任何自動估算。 */
     if(live.pendingArm&&!state.item.box&&hipY!=null){
       live.hipBuf.push({t:t,hipY:hipY});
       while(live.hipBuf.length&&live.hipBuf[0].t<t-3.5)live.hipBuf.shift();
@@ -1732,24 +1801,6 @@ function feedSample(t,footY,hipY){
   if(!state.item.box&&live.phase==="waitTakeoff"&&hipY!=null&&t>=live.settleUntil){
     live.hipBuf.push({t:t,hipY:hipY});
     while(live.hipBuf.length&&live.hipBuf[0].t<t-3.5)live.hipBuf.shift();
-  }
-  if(live.groundY==null){
-    /* 已開始但還沒地面線：收集穩定站立樣本自動建立基準，
-       不要求使用者回去校準。 */
-    live.baseSamples=live.baseSamples||[];
-    live.baseSamples.push(footY);
-    if(live.baseSamples.length>10)live.baseSamples.shift();
-    if(live.baseSamples.length>=5){
-      var lo=Math.min.apply(null,live.baseSamples),
-          hi=Math.max.apply(null,live.baseSamples);
-      if(hi-lo<0.025){
-        setGround(medianOf(live.baseSamples),true);
-        live.baseSamples=null;live.groundAnnounced=true;
-        hudState(state.item.box?"地面已自動估算：站上跳箱，走下後快速反跳"
-          :"地面已自動估算：準備好就起跳");
-      }
-    }
-    live.prev={t:t,footY:footY};return;
   }
   var g=live.groundY,airTh=g-0.035,landTh=g-0.015;
   var prev=live.prev,cur={t:t,footY:footY};
@@ -1779,7 +1830,7 @@ function feedSample(t,footY,hipY){
         if(isSingle()){
           /* 單次量測：報完數據就結束這一次，下一次重新按開始就定位 */
           live.armed=false;live.phase="idle";
-          $("armBtn").textContent=startBtnText();
+          $("armBtn").textContent=startBtnText();syncGroundLine();
           hudState("本次完成：第 "+r._sessionN+" 次已記錄。按「開始單次量測」再測一次（重新就定位倒數）");
           if(liveRec.recorder){clearTimeout(liveRec.finishTimer);
             liveRec.finishTimer=setTimeout(function(){finishLiveVideo("done");},1500);}
@@ -1807,11 +1858,11 @@ function updateHudStats(){
     "・推論幀 "+(live.infW?live.infW+"×"+live.infH:"—");
 }
 /* ===== 檢測過程影片錄製（照 ROM app 做法）=====
-   就定位倒數完、語音「請開始／請開始第一跳」（armPerson）時自動開始錄製
+   就定位倒數完、偵測到人站穩並語音「請開始」（armPerson）時自動開始錄製
    實際量測畫面：相機畫面＋骨架＋地面線＋狀態／數據面板合成到 canvas，再用
    captureStream＋MediaRecorder 錄成影片（MP4 優先，不支援才 WebM，依瀏覽器）；
    單次量測跳完顯示數據後自動停止，連續量測按「停止連續量測」（或停止相機、
-   切換模式／校準）時停止，下方按鍵變「下載影片」供存檔。錄製中按該按鍵可
+   切換模式）時停止，下方按鍵變「下載影片」供存檔。錄製中按該按鍵可
    提前停止並下載已錄部分。影片只在本機產生、不上傳；未下載就開始下一次
    量測，上一段影片會捨棄。最長錄 5 分鐘自動停止（連續量測次間休息較久，
    故比 ROM 的 2 分鐘長；量測本身可繼續）。 */
@@ -2125,10 +2176,13 @@ function startCamera(){
       $("liveWrap").classList.add("live-full");
       try{var el=$("liveWrap");if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}catch(e){}
       $("camBtn").disabled=false;$("camBtn").textContent="停止相機";
-      $("calBtn").classList.remove("hidden");$("armBtn").classList.remove("hidden");
+      loadGroundY(); /* 地面線位置記住上次，但每次開相機都要重新手動確認 */
+      $("groundBtn").classList.remove("hidden");$("armBtn").classList.remove("hidden");
+      updateGroundBtn();syncGroundLine();
       updateLiveVideoBtn();
       hudDetect(sessions?"偵測中…請退後讓全身入鏡":"模型載入中…","");
-      hudState(sessions?"站在落地區域，地面自動估算，可直接按「開始」（校準可選）":"模型載入中…先站定位，載入完成自動抓點並估算地面");
+      hudState((sessions?"":"AI 模型載入中，先標地面線：")+
+        "請手動標示地面線："+groundHint());
       updateHudStats();
       countCamFps(live.gen);
       liveLoop(live.gen);
@@ -2143,10 +2197,8 @@ function stopCamera(){
   if(liveRec.recorder)finishLiveVideo("stop"); /* 關閉相機停止錄製，影片保留可下載 */
   cancelCountdown(true);
   live.running=false;live.gen++;live.armed=false;live.hipBuf=[];live.settleUntil=0;
-  $("armBtn").textContent=startBtnText();
-  endCalibration("cancel",true);
-  live.groundY=null;live.groundAuto=false;live.autoSamples=[];
-  live.baseSamples=null;live.lastFootY=null;live.groundAnnounced=false;
+  live.groundConfirmed=false;live.groundDragging=false;live.lastFootY=null;
+  $("armBtn").textContent=startBtnText();updateGroundBtn();syncGroundLine();
   if(live.stream){live.stream.getTracks().forEach(function(t){t.stop();});live.stream=null;}
   $("cam").srcObject=null;resetTracking();
   live.conf=null;live.detScore=null;live.camW=0;live.camH=0;live.infW=0;live.infH=0;
@@ -2154,8 +2206,8 @@ function stopCamera(){
   $("liveWrap").classList.remove("live-full");
   if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
   $("camBtn").textContent="開啟相機即時分析";
-  $("calBtn").classList.add("hidden");$("armBtn").classList.add("hidden");
-  $("skipCalBtn").classList.add("hidden");$("modelRetryBtn").classList.add("hidden");
+  $("groundBtn").classList.add("hidden");$("armBtn").classList.add("hidden");
+  $("modelRetryBtn").classList.add("hidden");
   updateLiveVideoBtn(); /* 影片錄好／產生中時按鍵保留顯示，可下載 */
   hudDetect("尚未開啟相機","");
   hudState("相機已停止");drawPose(null,null);updateHudStats();
@@ -2194,7 +2246,7 @@ function liveLoop(gen){
       }else{
         hudDetect("模型載入中…","");
         var pt=$("modelProgText");
-        hudState("AI 模型載入中"+(loadingModels&&pt&&pt.textContent?"："+pt.textContent:"…先站定位，載入完成自動開始偵測"));
+        hudState("AI 模型載入中"+(loadingModels&&pt&&pt.textContent?"："+pt.textContent:"…")+"，先拖拉地面線對齊腳踝，載入完成自動開始偵測");
       }
       setTimeout(step,300);return;
     }
@@ -2221,7 +2273,7 @@ function liveLoop(gen){
       live.conf=meta.conf;live.detScore=meta.detScore;
       updateHudStats();
       /* 骨架點位一定畫（備援估計也畫），狀態列明講現在是哪種狀態 */
-      drawPose(pts._draw||pts,live.groundY,live.groundAuto,meta.boxNorm,meta.person);
+      drawPose(pts._draw||pts,live.groundY,meta.boxNorm,meta.person);
       if(meta.person)hudDetect("✓ 已偵測到人・追蹤中","ok");
       else if(meta.evidence)hudDetect("偵測確認中…請站穩全身入鏡","");
       else hudDetect("⚠ 未偵測到人・退後全身入鏡","warn");
@@ -2232,9 +2284,6 @@ function liveLoop(gen){
         if(a.conf>0.25&&b.conf>0.25)footY=Math.max(a.y,b.y);
         else if(a.conf>0.25)footY=a.y;else if(b.conf>0.25)footY=b.y;
         if(footY!=null)feedSample(t0/1000,footY,hipYOf(pts));
-        else if(live.calSamples)hudState("校準中：未抓到腳踝，全身入鏡、光線充足，或按「跳過校準」直接開始");
-      }else if(live.calSamples){
-        hudState("校準中：未偵測到人，全身入鏡、背景單純，或按「跳過校準」直接開始");
       }
       onPositionSample(meta.person,footY,t0/1000);
       if(liveRec.pending&&live.armed)startLiveVideoRecording();
